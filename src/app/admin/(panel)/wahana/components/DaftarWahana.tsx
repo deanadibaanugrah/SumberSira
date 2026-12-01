@@ -4,6 +4,7 @@ import WahanaIcon from "@/components/WahanaIcon";
 import { Card, CardTitle, FilterPills, IconButton, StatusPill } from "@/components/admin/ui";
 import { rupiah } from "@/lib/format";
 import type { WahanaItem } from "@/models/wahana";
+import PagerLokal, { useHalaman } from "@/components/admin/PagerLokal";
 
 // Pilihan filter kategori.
 const FILTERS = ["Semua", "Sewa Alat", "Wahana"];
@@ -20,6 +21,7 @@ type DaftarWahanaProps = {
 
 // Tabel daftar wahana dengan filter kategori serta tombol edit dan hapus.
 export default function DaftarWahana({ visible, filter, onFilter, onEdit, onRemove }: DaftarWahanaProps) {
+  const hal = useHalaman(visible);
   return (
     <Card className="mt-5 px-4! pt-5!">
       <div className="px-2">
@@ -28,7 +30,7 @@ export default function DaftarWahana({ visible, filter, onFilter, onEdit, onRemo
       </div>
       {/* Di HP tabel diganti kartu agar harga dan tombol edit/hapus tidak terpotong. */}
       <ul className="mt-4 space-y-2 md:hidden">
-        {visible.map((w) => (
+        {hal.slice.map((w) => (
           <li key={w.id} className="rounded-2xl bg-paper p-3">
             <div className="flex items-start gap-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-ink"><WahanaIcon name={w.icon} variant="admin" size={17} /></span>
@@ -63,7 +65,7 @@ export default function DaftarWahana({ visible, filter, onFilter, onEdit, onRemo
             </tr>
           </thead>
           <tbody>
-            {visible.map((w) => (
+            {hal.slice.map((w) => (
               <tr key={w.id} className="bg-paper [&>td:first-child]:rounded-l-2xl [&>td:last-child]:rounded-r-2xl">
                 <td className="h-[52px] pl-3">
                   <span className="flex items-center gap-3">
@@ -94,6 +96,7 @@ export default function DaftarWahana({ visible, filter, onFilter, onEdit, onRemo
           </tbody>
         </table>
       </div>
+      <PagerLokal page={hal.page} pages={hal.pages} total={hal.total} perHalaman={hal.perHalaman} onPage={hal.setPage} />
     </Card>
   );
 }

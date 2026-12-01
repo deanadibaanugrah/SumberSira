@@ -71,6 +71,23 @@ export async function hapusPertanyaan(id: unknown): Promise<FaqActionResult> {
   return { ok: true };
 }
 
+// Jawab pertanyaan yang diteruskan chatbot (POST /admin/faq/unanswered/:id/answer). Jawaban muncul di chat
+// pengunjung yang bertanya, dan pertanyaan keluar dari daftar Belum Terjawab.
+export async function jawabPertanyaan(id: unknown, answer: unknown): Promise<FaqActionResult> {
+  const auth = await checkPermission("faq");
+  if ("error" in auth) return auth;
+  if (typeof id !== "string" || !id || typeof answer !== "string" || !answer.trim()) return { ok: false, error: "VALIDATION" };
+
+  const res = await apiJson(`/admin/faq/unanswered/${encodeURIComponent(id)}/answer`, {
+    method: "POST",
+    body: JSON.stringify({ answer: answer.trim().slice(0, 1000) }),
+  });
+  if (!("data" in res)) return { ok: false, error: res.code };
+
+  revalidatePath("/admin/faq");
+  return { ok: true };
+}
+
 export type TombolResult = { ok: true; questions: string[] } | { ok: false; error: string };
 
 // Simpan tombol jawaban cepat yang tampil di kotak chat aplikasi (PUT /admin/faq/quick-questions, 1 sampai 6 tombol).

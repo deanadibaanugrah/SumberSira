@@ -2,6 +2,7 @@ import { StatusPill } from "@/components/admin/ui";
 import type { AdminGalleryPhoto } from "@/models/admin";
 
 import AiBadge from "./AiBadge";
+import FotoGambar from "./FotoGambar";
 import AksiFoto from "./AksiFoto";
 import { LABEL_STATUS } from "./status";
 import { formatDate } from "./tanggal";
@@ -21,9 +22,7 @@ export default function FotoGrid({
       {visible.map((p) => (
         <article key={p.id} className="rounded-3xl bg-white p-3 pb-4 animate-fade-up">
           <div className="relative aspect-[245/150] overflow-hidden rounded-2xl">
-            {/* URL foto berasal dari backend (host berubah-ubah), jadi memakai img biasa, bukan next/image. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={p.url} alt={`Foto ${p.title} dari ${p.owner}`} loading="lazy" className="absolute inset-0 size-full object-cover" />
+            <FotoGambar src={p.url} alt={`Foto ${p.title} dari ${p.owner}`} />
             {p.ai && <AiBadge className="absolute left-2.5 top-2.5" />}
           </div>
           <div className="px-1">

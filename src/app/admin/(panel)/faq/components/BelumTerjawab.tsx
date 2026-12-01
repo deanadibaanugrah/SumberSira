@@ -1,4 +1,5 @@
 import type { AdminUnanswered } from "@/models/admin";
+import PagerLokal, { useHalaman } from "@/components/admin/PagerLokal";
 
 type BelumTerjawabProps = {
   pending: AdminUnanswered[];
@@ -16,6 +17,7 @@ const waktu = (iso: string) => {
 
 // Pertanyaan pengunjung yang belum cocok dengan FAQ mana pun. Dijawab dengan membuat FAQ baru.
 export default function BelumTerjawab({ pending, ready, onAnswer, onRemove }: BelumTerjawabProps) {
+  const hal = useHalaman(pending);
   return (
     <section className="flex flex-col rounded-3xl bg-gradient-to-b from-forest to-ink p-5 text-white">
       <div className="flex items-start justify-between gap-3 px-1">
@@ -28,7 +30,7 @@ export default function BelumTerjawab({ pending, ready, onAnswer, onRemove }: Be
         )}
       </div>
       <ul className="mt-5 space-y-3">
-        {pending.map((p) => (
+        {hal.slice.map((p) => (
           <li key={p.id} className="rounded-2xl bg-white/[0.08] p-4 animate-fade-up">
             <p className="text-[15px] font-semibold leading-snug">{p.question}</p>
             <p className="mt-2 text-[13px] text-white/60">Masuk {waktu(p.createdAt)}</p>
@@ -48,7 +50,8 @@ export default function BelumTerjawab({ pending, ready, onAnswer, onRemove }: Be
           <li className="rounded-2xl bg-white/[0.08] p-4 text-sm text-white/80">{ready ? "Tidak ada pertanyaan yang menunggu. Semua sudah terjawab." : "Belum bisa dimuat."}</li>
         )}
       </ul>
-      <p className="mt-auto px-1 pt-6 text-[13px] text-white/60">Jawab dengan membuat FAQ baru; pertanyaan serupa berikutnya dijawab otomatis.</p>
+      <PagerLokal page={hal.page} pages={hal.pages} total={hal.total} perHalaman={hal.perHalaman} onPage={hal.setPage} tone="gelap" />
+      <p className="mt-auto px-1 pt-6 text-[13px] text-white/60">Jawabanmu dikirim ke chat pengunjung yang bertanya dan disimpan sebagai FAQ, jadi pertanyaan serupa berikutnya terjawab otomatis.</p>
     </section>
   );
 }

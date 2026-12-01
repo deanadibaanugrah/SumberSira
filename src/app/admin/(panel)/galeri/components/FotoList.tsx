@@ -2,6 +2,7 @@ import { StatusPill } from "@/components/admin/ui";
 import type { AdminGalleryPhoto } from "@/models/admin";
 
 import AiBadge from "./AiBadge";
+import FotoGambar from "./FotoGambar";
 import AksiFoto from "./AksiFoto";
 import { LABEL_STATUS } from "./status";
 import { formatDate } from "./tanggal";
@@ -21,8 +22,7 @@ export default function FotoList({
       {visible.map((p) => (
         <li key={p.id} className="flex items-center gap-4 rounded-3xl bg-white p-3 pr-5 animate-fade-up">
           <div className="relative h-16 w-28 shrink-0 overflow-hidden rounded-xl">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={p.url} alt={`Foto ${p.title} dari ${p.owner}`} loading="lazy" className="absolute inset-0 size-full object-cover" />
+            <FotoGambar src={p.url} alt={`Foto ${p.title} dari ${p.owner}`} />
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[15px] font-semibold text-ink">{p.title}</p>

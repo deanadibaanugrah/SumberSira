@@ -3,7 +3,7 @@ import { getGalleryForAdmin, requirePermission } from "@/repositories/admin-repo
 import GaleriView from "./components/GaleriView";
 
 // Jumlah foto per halaman. Cukup untuk mengisi grid tanpa membuat browser berat.
-const PER_HALAMAN = 12;
+const PER_HALAMAN = 10;
 
 type StatusFoto = "pending" | "approved" | "rejected";
 

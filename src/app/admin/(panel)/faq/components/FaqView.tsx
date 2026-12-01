@@ -8,7 +8,7 @@ import type { FormEvent } from "react";
 import { AdminHeader, PrimaryButton } from "@/components/admin/ui";
 import type { AdminAiStatus, AdminFaq, AdminUnanswered } from "@/models/admin";
 
-import { hapusFaq, hapusPertanyaan, simpanFaq } from "../actions";
+import { hapusFaq, hapusPertanyaan, jawabPertanyaan, simpanFaq } from "../actions";
 import AlurJawaban from "./AlurJawaban";
 import BelumTerjawab from "./BelumTerjawab";
 import DaftarFaq from "./DaftarFaq";
@@ -99,8 +99,9 @@ export default function FaqView({ faqs, pending, tombol, ai, error }: { faqs: Ad
       return;
     }
     if (form.mode === "jawab" && form.id) {
-      const hapus = await hapusPertanyaan(form.id);
-      if ("error" in hapus) setNotice(pesan(hapus.error));
+      // Jawaban dikirim ke chat pengunjung yang bertanya, sekaligus tersimpan sebagai FAQ di atas.
+      const balas = await jawabPertanyaan(form.id, jawaban);
+      if ("error" in balas) setNotice(pesan(balas.error));
     }
     setSaving(false);
     setForm(null);

@@ -103,12 +103,12 @@ export default function TombolCepat({ tombol, ai, ready }: { tombol: string[]; a
           ) : ai.enabled ? (
             <>
               <span className="block text-sm font-semibold text-ink">Chatbot AI aktif</span>
-              Pertanyaan bebas dijawab AI hanya dari data resmi (harga, wahana, keramaian, dan FAQ di atas). Jatah hari ini: {ai.usedToday} dari {ai.dailyLimit} jawaban.
+              Angka resmi dijawab AI dari data (harga, wahana, keramaian, dan FAQ di atas); pertanyaan umum seputar Sumber Sira dari pengetahuan AI. Bila jatah habis, pertanyaan diteruskan ke pengelola. Jatah hari ini: {ai.usedToday} dari {ai.dailyLimit} jawaban.
             </>
           ) : (
             <>
               <span className="block text-sm font-semibold text-ink">Chatbot AI belum aktif</span>
-              Tanya Sira masih menjawab dari FAQ saja. Untuk mengaktifkan AI, isi <code className="rounded bg-ink/5 px-1">AI_API_KEY</code> di pengaturan server backend.
+              Tanya Sira menjawab dari FAQ; pertanyaan lain diteruskan ke pengelola. Untuk mengaktifkan AI, isi <code className="rounded bg-ink/5 px-1">AI_API_KEY</code> di pengaturan server backend.
             </>
           )}
         </div>

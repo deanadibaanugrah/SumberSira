@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 
 import { Avatar, Card, CardTitle, FilterPills, StatusPill } from "@/components/admin/ui";
 import type { Booking } from "@/models/booking";
+import { LIMIT_BOOKING } from "@/viewmodels/booking-viewmodel";
 
 // Pilihan filter status booking. "Batal" mencakup kedaluwarsa dan dibatalkan.
 const FILTERS = ["Semua", "Menunggu", "Lunas", "Batal"];
@@ -26,7 +27,7 @@ type DaftarBookingProps = {
 // Daftar booking: filter status, kotak cari (layar kecil), tabel, dan nomor halaman.
 export default function DaftarBooking({ visible, selectedCode, onSelect, filter, onFilter, query, onQuery, total, page, onPage, ready, error }: DaftarBookingProps) {
   // Nomor halaman mengikuti total data (100 booking per halaman).
-  const pages = Math.max(1, Math.ceil(total / 100));
+  const pages = Math.max(1, Math.ceil(total / LIMIT_BOOKING));
   return (
     <Card className="flex flex-col px-4! pt-5!">
       <div className="px-2">
@@ -114,7 +115,7 @@ export default function DaftarBooking({ visible, selectedCode, onSelect, filter,
       </div>
 
       <div className="mt-auto flex flex-wrap items-center justify-between gap-3 px-2 pt-6">
-        <p className="text-sm text-abu">Menampilkan {visible.length} dari {total} booking</p>
+        <p className="text-sm text-abu">Halaman {page} dari {pages} · {total} booking</p>
         {/* Nomor halaman mengikuti jumlah data; halaman aktif disorot dan bisa diklik */}
         <div className="flex gap-2 text-sm font-semibold" aria-label="Halaman">
           {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (

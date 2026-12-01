@@ -4,6 +4,7 @@ import { Card, CardTitle, FilterPills, StatusPill } from "@/components/admin/ui"
 import { rupiah } from "@/lib/format";
 import { PARKIR_LABEL, checkIn, checkOut, jumlahOrang, konfirmasiTunai, type useTiket } from "@/viewmodels/tiket-viewmodel";
 import type { Ticket } from "@/models/ticket";
+import PagerLokal, { useHalaman } from "@/components/admin/PagerLokal";
 
 // Pilihan filter status tiket.
 const FILTERS = ["Semua", "Belum masuk", "Di dalam", "Keluar"];
@@ -21,6 +22,7 @@ type DaftarTiketProps = {
 
 // Tabel semua tiket hari ini dengan filter, pencarian, dan tombol Check-in / Keluar per baris.
 export default function DaftarTiket({ tiket, visible, filter, onFilter, query, onQuery, onHasil }: DaftarTiketProps) {
+  const hal = useHalaman(visible);
   // Tombol aksi yang sama dipakai di tabel (layar lebar) dan kartu (HP).
   const aksi = (t: Ticket) => (
     <>
@@ -63,7 +65,7 @@ export default function DaftarTiket({ tiket, visible, filter, onFilter, query, o
 
       {/* Di HP tabel diganti kartu agar kode, pemesan, status, dan tombol aksi tetap terbaca. */}
       <ul className="mt-4 space-y-2 md:hidden">
-        {visible.map((t) => (
+        {hal.slice.map((t) => (
           <li key={t.id} className={`rounded-2xl p-3 ${t.fromApp ? "bg-leaf/12" : "bg-paper"}`}>
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
@@ -102,7 +104,7 @@ export default function DaftarTiket({ tiket, visible, filter, onFilter, query, o
             </tr>
           </thead>
           <tbody>
-            {visible.map((t) => (
+            {hal.slice.map((t) => (
               <tr key={t.id} className={`[&>td:first-child]:rounded-l-2xl [&>td:last-child]:rounded-r-2xl ${t.fromApp ? "bg-leaf/12" : "bg-paper"}`}>
                 <td className="h-12 pl-4 font-mono font-medium">{t.code}</td>
                 <td>
@@ -123,6 +125,7 @@ export default function DaftarTiket({ tiket, visible, filter, onFilter, query, o
           </tbody>
         </table>
       </div>
+      <PagerLokal page={hal.page} pages={hal.pages} total={hal.total} perHalaman={hal.perHalaman} onPage={hal.setPage} />
       <p className="px-2 pb-2 pt-3 text-xs text-abu">
         Total {tiket.sold} tiket · nilai penjualan {rupiah(tiket.tickets.reduce((sum, t) => sum + t.total, 0))}
       </p>

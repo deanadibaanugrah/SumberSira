@@ -32,7 +32,8 @@ function fromApi(b: ApiBooking): Booking {
 
 type ApiList = { total: number; page: number; limit: number; items: ApiBooking[] };
 
-const LIMIT = 100;
+// 10 booking per halaman, sama dengan semua daftar di panel admin.
+export const LIMIT_BOOKING = 10;
 // Satu penyimpan per halaman (pola sama dengan store lain), supaya nomor halaman benar-benar bisa dibuka.
 const stores = new Map<number, ReturnType<typeof createPollStore<PageData>>>();
 
@@ -43,7 +44,7 @@ function storeFor(page: number) {
   let s = stores.get(page);
   if (!s) {
     s = createPollStore<PageData>(async () => {
-      const list = await api<ApiList>("GET", `/api/admin/booking?page=${page}&limit=${LIMIT}`);
+      const list = await api<ApiList>("GET", `/api/admin/booking?page=${page}&limit=${LIMIT_BOOKING}`);
       return { items: list.items.map(fromApi), total: list.total };
     }, 15_000);
     stores.set(page, s);

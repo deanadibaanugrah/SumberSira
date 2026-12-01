@@ -10,6 +10,7 @@ import { ROLE_LABEL } from "@/lib/auth/roles";
 
 import { resetPasswordStaff, simpanStaff } from "../actions";
 import FormStaffBaru, { type FormStaff as IsiForm } from "./FormStaff";
+import PagerLokal, { useHalaman } from "@/components/admin/PagerLokal";
 
 // Format tanggal akun dibuat dalam WIB, contoh: 10 Okt 2026.
 const TANGGAL = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" });
@@ -91,6 +92,7 @@ export default function StaffView({ staff, error, currentId }: { staff: AdminSta
     </div>
   );
 
+  const hal = useHalaman(visible);
   return (
     <>
       <AdminHeader
@@ -114,7 +116,7 @@ export default function StaffView({ staff, error, currentId }: { staff: AdminSta
 
         {/* Di HP tabel diganti kartu agar peran, status, dan tombol aksi tetap terlihat. */}
         <ul className="mt-4 space-y-2 md:hidden">
-          {visible.map((s) => (
+          {hal.slice.map((s) => (
             <li key={s.id} className="rounded-2xl bg-paper p-3 animate-fade-up">
               <div className="flex items-start gap-3">
                 <Avatar name={s.name} solid={s.role === "admin"} />
@@ -147,7 +149,7 @@ export default function StaffView({ staff, error, currentId }: { staff: AdminSta
               </tr>
             </thead>
             <tbody>
-              {visible.map((s) => (
+              {hal.slice.map((s) => (
                 <tr key={s.id} className="rounded-2xl bg-paper animate-fade-up">
                   <td className="rounded-l-2xl py-3 pl-4">
                     <div className="flex items-center gap-3">
@@ -170,6 +172,7 @@ export default function StaffView({ staff, error, currentId }: { staff: AdminSta
           </table>
         </div>
         {visible.length === 0 && <p className="mt-4 hidden px-2 text-sm text-abu md:block">{error ? "Daftar akun belum bisa dimuat." : q ? "Tidak ada akun yang cocok." : "Belum ada akun."}</p>}
+        <PagerLokal page={hal.page} pages={hal.pages} total={hal.total} perHalaman={hal.perHalaman} onPage={hal.setPage} />
       </Card>
 
       {form && <FormStaffBaru form={form} saving={saving} notice={notice} onChange={setForm} onSave={simpan} onClose={() => { setForm(null); setNotice(null); }} />}

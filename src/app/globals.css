@@ -226,6 +226,14 @@ input::-ms-clear { display: none; }
   100% { transform: scale(1, 1); }
 }
 
+/* Elemen interaktif menampilkan kursor tangan (pointer) di web admin. */
+:where(button, [role="button"], a[href], summary, label[for], select, input[type="submit"], input[type="button"], input[type="reset"]):not(:disabled) {
+  cursor: pointer;
+}
+:where(button, input[type="submit"], input[type="button"], input[type="reset"]):disabled {
+  cursor: not-allowed;
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(menu-pill) { animation: none; }
   ::view-transition-new(menu-pill) { animation: none; }

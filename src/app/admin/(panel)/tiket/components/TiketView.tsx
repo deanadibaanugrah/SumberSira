@@ -1,7 +1,7 @@
 "use client";
 
 import { ScanLine } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
 
 import { AdminHeader, PrimaryButton } from "@/components/admin/ui";
 import { checkIn, useTiket } from "@/viewmodels/tiket-viewmodel";
@@ -33,16 +33,21 @@ export default function TiketView() {
       .sort((a, b) => b.boughtAtMs - a.boughtAtMs);
   }, [tiket.tickets, filter, query]);
 
-  // Form scan: check-in kode yang diketik, tampilkan hasilnya, kosongkan kolom, lalu fokus lagi untuk scan berikutnya.
-  const scan = async (e) => {
-    e.preventDefault();
-    if (!kode.trim() || sibuk) return;
-    const dipindai = kode;
+  // Proses check-in kode tiket: tampilkan hasil, kosongkan kolom, lalu fokus lagi.
+  const scanKode = async (raw: string) => {
+    const dipindai = raw.trim();
+    if (!dipindai || sibuk) return;
     setKode("");
     setSibuk(true);
     setHasil(await checkIn(dipindai));
     setSibuk(false);
     input.current?.focus();
+  };
+
+  // Form scan: check-in kode yang diketik.
+  const scan = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    await scanKode(kode);
   };
   // Tombol Scan Tiket di atas: arahkan kursor ke kolom kode tiket.
   const fokusScan = () => {
@@ -59,7 +64,7 @@ export default function TiketView() {
       <StatTiket tiket={tiket} />
 
       <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[736fr_380fr]">
-        <ScanTiket tiket={tiket} kode={kode} onKode={setKode} onScan={scan} inputRef={input} hasil={hasil} sibuk={sibuk} />
+        <ScanTiket tiket={tiket} kode={kode} onKode={setKode} onScan={scan} onScanCode={scanKode} inputRef={input} hasil={hasil} sibuk={sibuk} />
         <CheckinTerbaru recent={tiket.recent} ready={tiket.ready} onRefresh={() => { void tiket.refresh(); setHasil(null); }} />
       </div>
 

@@ -1,5 +1,5 @@
-import { LogIn, ScanLine } from "lucide-react";
-import type { FormEvent, RefObject } from "react";
+import { Camera, CameraOff, LogIn, ScanLine, X } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 
 import ProgressBar from "@/components/charts/ProgressBar";
 import { Card, CardTitle, PrimaryButton } from "@/components/admin/ui";
@@ -13,19 +13,93 @@ type ScanTiketProps = {
   kode: string;
   onKode: (value: string) => void;
   onScan: (e: FormEvent<HTMLFormElement>) => void;
+  onScanCode: (code: string) => void;
   inputRef: RefObject<HTMLInputElement>;
   hasil: { ok: boolean; message: string } | null;
   sibuk?: boolean;
 };
 
-// Kartu scan tiket di pintu masuk: form kode tiket, pesan hasil scan, dan kapasitas terisi (angka Live Crowd).
-export default function ScanTiket({ tiket, kode, onKode, onScan, inputRef, hasil, sibuk = false }: ScanTiketProps) {
+// Kartu scan tiket di pintu masuk: form kode tiket, scan kamera QR, pesan hasil scan, dan kapasitas terisi.
+export default function ScanTiket({ tiket, kode, onKode, onScan, onScanCode, inputRef, hasil, sibuk = false }: ScanTiketProps) {
   const kapasitas = tiket.capacity; // dari server via /crowd; null sampai tiket/kapasitas tersedia
   const persen = tiket.percent; // persen kapasitas dari server; null bila kapasitas belum ada
   const label = tiket.label; // tingkat keramaian; null bila tidak ada data
   const siap = tiket.ready;
   const warna = BAR[label ?? "Sepi"];
   const siapKapasitas = siap && kapasitas != null;
+
+  const [kamera, setKamera] = useState(false);
+  const [kameraError, setKameraError] = useState<string | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const lastCodeRef = useRef("");
+
+  const stopKamera = () => {
+    if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
+    rafRef.current = null;
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+    setKamera(false);
+  };
+
+  useEffect(() => () => stopKamera(), []);
+
+  const mulaiKamera = async () => {
+    setKameraError(null);
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setKameraError("Browser ini tidak mendukung akses kamera.");
+      return;
+    }
+    const BD = (window as unknown as { BarcodeDetector?: new (o: { formats: string[] }) => { detect: (s: ImageBitmapSource) => Promise<Array<{ rawValue: string }>> } }).BarcodeDetector;
+    if (!BD) {
+      setKameraError("Browser ini belum mendukung scan QR kamera. Gunakan Chrome/Edge terbaru, atau ketik kode manual.");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+      streamRef.current = stream;
+      setKamera(true);
+      // tunggu video element terpasang
+      await new Promise((r) => setTimeout(r, 50));
+      const video = videoRef.current;
+      if (!video) throw new Error("Video tidak siap.");
+      video.srcObject = stream;
+      await video.play();
+      const detector = new BD({ formats: ["qr_code"] });
+      const scanLoop = async () => {
+        if (!streamRef.current || !videoRef.current) return;
+        try {
+          if (videoRef.current.readyState >= 2) {
+            const codes = await detector.detect(videoRef.current);
+            const raw = codes[0]?.rawValue?.trim();
+            if (raw) {
+              // Ambil kode tiket dari QR; dukung URL atau teks biasa.
+              let code = raw;
+              try {
+                const u = new URL(raw);
+                code = u.searchParams.get("code") || u.searchParams.get("ticket") || u.pathname.split("/").filter(Boolean).pop() || raw;
+              } catch { /* bukan URL */ }
+              code = code.trim().toUpperCase();
+              if (code && code !== lastCodeRef.current) {
+                lastCodeRef.current = code;
+                stopKamera();
+                onScanCode(code);
+                setTimeout(() => { lastCodeRef.current = ""; }, 2000);
+                return;
+              }
+            }
+          }
+        } catch { /* frame gagal dibaca, coba lagi */ }
+        rafRef.current = requestAnimationFrame(scanLoop);
+      };
+      rafRef.current = requestAnimationFrame(scanLoop);
+    } catch (e) {
+      stopKamera();
+      setKameraError(e instanceof Error ? e.message : "Gagal membuka kamera. Pastikan izin kamera diberikan.");
+    }
+  };
 
   return (
     <Card>
@@ -45,7 +119,33 @@ export default function ScanTiket({ tiket, kode, onKode, onScan, inputRef, hasil
                  className="w-full bg-transparent font-mono text-[15px] uppercase tracking-wider outline-none placeholder:normal-case placeholder:tracking-normal placeholder:text-ink/40" />
         </label>
         <PrimaryButton type="submit" icon={LogIn} disabled={sibuk} aria-busy={sibuk}>{sibuk ? "Memeriksa..." : "Check-in"}</PrimaryButton>
+        <button type="button" onClick={kamera ? stopKamera : mulaiKamera}
+                className="inline-flex h-12 items-center gap-2 rounded-full border border-ink/10 bg-white px-5 text-sm font-semibold text-ink hover:bg-paper">
+          {kamera ? <CameraOff size={18} /> : <Camera size={18} />}
+          {kamera ? "Tutup Kamera" : "Scan Kamera"}
+        </button>
       </form>
+
+      {kamera && (
+        <div className="mt-4 overflow-hidden rounded-2xl bg-ink/95 p-3 animate-fade-up">
+          <div className="relative mx-auto max-w-[420px] overflow-hidden rounded-xl">
+            <video ref={videoRef} className="aspect-[4/3] w-full object-cover" playsInline muted />
+            <div className="pointer-events-none absolute inset-0 grid place-items-center">
+              <div className="size-48 rounded-2xl border-2 border-white/80 shadow-[0_0_0_9999px_rgba(23,35,33,0.35)]" />
+            </div>
+            <button type="button" onClick={stopKamera} aria-label="Tutup kamera"
+                    className="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-white/20 text-white hover:bg-white/30">
+              <X size={18} />
+            </button>
+          </div>
+          <p className="mt-3 text-center text-sm text-white/80">Arahkan QR e-tiket ke kotak. Kode akan terdeteksi otomatis.</p>
+        </div>
+      )}
+
+      {kameraError && (
+        <p role="status" className="mt-3 rounded-2xl bg-coral/12 px-4 py-3 text-sm text-coral animate-fade-up">{kameraError}</p>
+      )}
+
       {/* Pesan hasil scan: hijau kalau berhasil, merah kalau ditolak */}
       {hasil && (
         <p role="status" className={`mt-3 rounded-2xl px-4 py-3 text-sm animate-fade-up ${hasil.ok ? "bg-leaf/12 text-forest" : "bg-coral/12 text-coral"}`}>

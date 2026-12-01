@@ -226,8 +226,8 @@ input::-ms-clear { display: none; }
   100% { transform: scale(1, 1); }
 }
 
-/* Elemen interaktif menampilkan kursor tangan (pointer) di web admin. */
-:where(button, [role="button"], a[href], summary, label[for], select, input[type="submit"], input[type="button"], input[type="reset"]):not(:disabled) {
+/* Elemen interaktif menampilkan kursor tangan (pointer). */
+:where(button, [role="button"], [role="link"], [role="tab"], [role="menuitem"], [role="option"], [role="switch"], [role="checkbox"], [role="radio"], a[href], summary, label[for], select, input[type="submit"], input[type="button"], input[type="reset"]):not(:disabled) {
   cursor: pointer;
 }
 :where(button, input[type="submit"], input[type="button"], input[type="reset"]):disabled {

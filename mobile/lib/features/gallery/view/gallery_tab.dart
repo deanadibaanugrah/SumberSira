@@ -12,6 +12,7 @@ import '../../../widgets/common.dart';
 import '../../../widgets/glass.dart';
 import '../../../widgets/photo_form.dart';
 import '../../../widgets/motion.dart';
+import '../repository/gallery_repository.dart';
 
 // Tab Galeri: foto kiriman pengunjung yang sudah disetujui admin (menu Galeri & Konten di web admin).
 // Daftar dari GET /gallery; foto baru dikirim lewat POST /gallery dan menunggu persetujuan admin.
@@ -64,7 +65,7 @@ class _GalleryTabState extends State<GalleryTab> {
       });
     }
     try {
-      final photos = await ApiClient.fetchGallery();
+      final photos = await GalleryRepository.instance.fetchGallery();
       if (!mounted) return;
       if (silent && _photosSama(photos, _photos)) return;
       setState(() {
@@ -139,7 +140,7 @@ class _GalleryTabState extends State<GalleryTab> {
     setState(() => _uploading = true);
     try {
       final bytes = await file.readAsBytes();
-      await ApiClient.uploadGalleryPhoto(
+      await GalleryRepository.instance.uploadGalleryPhoto(
         fileName: file.name,
         fileBytes: bytes,
         title: isi.title,

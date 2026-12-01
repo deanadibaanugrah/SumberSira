@@ -7,3 +7,5 @@ Fitur ini tidak punya ViewModel lokal. State yang dipakai berasal dari:
 
 Pola ini sengaja dipertahankan supaya tidak mengubah logika aplikasi.
 
+Data fitur ini diambil lewat `../repository/gallery_repository.dart` (Repository), yang memanggil `lib/data/api_client.dart`.
+View tidak memanggil ApiClient langsung.

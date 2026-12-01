@@ -16,6 +16,7 @@ import '../../../widgets/common.dart';
 import '../../../widgets/glass.dart';
 import '../../../widgets/photo_form.dart';
 import '../../../widgets/motion.dart';
+import '../repository/ai_photo_repository.dart';
 
 // AI Photo Studio: memperbagus foto dari galeri atau kamera. Foto diunggah ke backend (POST /ai-photo),
 // server memperbaiki warna dan ketajamannya, lalu aplikasi menampilkan foto asli dan hasilnya.
@@ -110,7 +111,7 @@ class _AiPhotoScreenState extends State<AiPhotoScreen> {
       _shared = false;
     });
     try {
-      final result = await ApiClient.enhancePhoto(
+      final result = await AiPhotoRepository.instance.enhancePhoto(
         fileName: fileName,
         fileBytes: bytes,
         strength: _strength.round(),
@@ -144,7 +145,7 @@ class _AiPhotoScreenState extends State<AiPhotoScreen> {
       _error = null;
     });
     try {
-      final baru = await ApiClient.setAiPhotoStrength(
+      final baru = await AiPhotoRepository.instance.setAiPhotoStrength(
         id: result.id,
         strength: value.round(),
       );
@@ -264,7 +265,7 @@ class _AiPhotoScreenState extends State<AiPhotoScreen> {
 
     setState(() => _sharing = true);
     try {
-      await ApiClient.shareAiPhotoToGallery(
+      await AiPhotoRepository.instance.shareAiPhotoToGallery(
         id: result.id,
         title: isi.title,
         owner: isi.owner,

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../models/live.dart';
 import '../../../data/api_client.dart';
+import '../repository/crowd_repository.dart';
 
 // Pemilik data Live Crowd (GET /crowd). Layar yang butuh keramaian memanggil startLive() saat tampil
 // dan stopLive() saat ditutup; selama ada pemakai, data diambil ulang tiap 30 detik (mulai seketika).
@@ -45,7 +46,7 @@ class CrowdState extends ChangeNotifier {
   // "tidak terbaru" menyala (diberi tahu sekali, bukan tiap percobaan).
   Future<void> refresh() async {
     try {
-      final info = await ApiClient.fetchCrowd();
+      final info = await CrowdRepository.instance.fetchCrowd();
       final berubah =
           _info == null ||
           _info!.inside != info.inside ||

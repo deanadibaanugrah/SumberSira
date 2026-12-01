@@ -10,8 +10,6 @@ import '../../../widgets/common.dart';
 import '../../../widgets/glass.dart';
 import '../../../widgets/motion.dart';
 
-
-
 // Chatbot Tanya Sira yang mengambang di Beranda.
 // Tertutup: gelembung kaca Hijau Tua berisi ikon chat yang bisa digeser ke mana saja.
 // Diketuk: membesar menjadi panel chat kaca (bukan layar penuh, bukan halaman baru).
@@ -36,6 +34,7 @@ class _FloatingChatState extends State<FloatingChat> {
 
   void _setOpen(bool open) {
     setState(() => _open = open);
+    if (open) _chat.tandaiDibaca();
   }
 
   @override
@@ -116,13 +115,39 @@ class _FloatingChatState extends State<FloatingChat> {
       onPanStart: (_) => setState(() => _dragging = true),
       onPanUpdate: (d) => setState(() => _pos = (_pos ?? pos) + d.delta),
       onPanEnd: (_) => setState(() => _dragging = false),
-      child: const PressScale(
+      child: PressScale(
         scale: .88,
         haptic: true,
-        child: Icon(
-          CupertinoIcons.chat_bubble_2_fill,
-          color: Colors.white,
-          size: 26,
+        // Titik coral = ada balasan pengelola yang belum dilihat.
+        child: ListenableBuilder(
+          listenable: _chat,
+          builder: (context, _) => Stack(
+            clipBehavior: Clip.none,
+            children: [
+              const Icon(
+                CupertinoIcons.chat_bubble_2_fill,
+                color: Colors.white,
+                size: 26,
+              ),
+              if (_chat.unread > 0)
+                Positioned(
+                  right: -3,
+                  top: -3,
+                  child: Semantics(
+                    label: 'Ada balasan baru dari pengelola',
+                    child: Container(
+                      width: 11,
+                      height: 11,
+                      decoration: BoxDecoration(
+                        color: AppColors.coral,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 1.5),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     ),
@@ -163,11 +188,15 @@ class _ChatPanelState extends State<_ChatPanel> {
     super.dispose();
   }
 
-  // Pesan baru masuk (jawaban bot atau balasan pengelola): gulir ke bawah.
+  // Pesan baru masuk (jawaban bot atau balasan pengelola): gulir ke bawah. Kotak sedang terbuka,
+  // jadi balasan pengelola yang masuk langsung dianggap sudah dilihat.
   void _onChat() {
     if (chat.messages.length != _shown || chat.busy) {
       _shown = chat.messages.length;
       _scrollToBottom();
+    }
+    if (chat.unread > 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => chat.tandaiDibaca());
     }
   }
 
@@ -424,5 +453,4 @@ class _ChatPanelState extends State<_ChatPanel> {
       ),
     );
   }
-
 }

@@ -6,6 +6,9 @@ import '../models/review.dart';
 import '../models/ticket.dart';
 import '../utils/format.dart';
 import 'api_client.dart';
+import '../features/booking/repository/booking_repository.dart';
+import '../features/reviews/repository/review_repository.dart';
+import '../features/tickets/repository/ticket_repository.dart';
 
 // Penyimpanan data aplikasi. Tiket, booking, dan tarif diambil dari backend; Live Crowd dipisah ke CrowdState
 // (data/crowd_state.dart). Layar yang mendengarkan AppState otomatis diperbarui (ChangeNotifier) saat ada
@@ -97,7 +100,7 @@ class AppState extends ChangeNotifier {
   Future<void> refreshPricing({bool silent = false}) async {
     final sebelum = _pricingSignature();
     try {
-      final p = await ApiClient.fetchPricing();
+      final p = await TicketRepository.instance.fetchPricing();
       hargaTiket = p.ticketPricePerPerson;
       parkirTarif.clear();
       for (final t in p.parking) {
@@ -194,7 +197,7 @@ class AppState extends ChangeNotifier {
     PaymentMethod payment = PaymentMethod.qris,
     String arrival = '',
   }) async {
-    final ticket = await ApiClient.buyTicket(
+    final ticket = await TicketRepository.instance.buyTicket(
       name: name,
       whatsapp: nomorWa(whatsapp),
       adults: adults,
@@ -220,8 +223,8 @@ class AppState extends ChangeNotifier {
     final wa = nomorWa(whatsapp);
     if (wa.isEmpty) return;
     final sebelum = _historySignature();
-    final tiket = await ApiClient.fetchTickets(wa);
-    final pesanan = await ApiClient.fetchBookings(wa);
+    final tiket = await TicketRepository.instance.fetchTickets(wa);
+    final pesanan = await BookingRepository.instance.fetchBookings(wa);
     for (final t in tiket) {
       _upsert(t);
     }
@@ -250,7 +253,7 @@ class AppState extends ChangeNotifier {
         : savedWhatsapp;
     if (wa.isEmpty) return;
     try {
-      final latest = await ApiClient.fetchTicket(code, wa);
+      final latest = await TicketRepository.instance.fetchTicket(code, wa);
       final berubah =
           t == null ||
           t.status != latest.status ||
@@ -275,7 +278,7 @@ class AppState extends ChangeNotifier {
       for (final l in draft.lines)
         if (l.rideId != null) (rideId: l.rideId!, qty: l.qty),
     ];
-    final booking = await ApiClient.createBooking(
+    final booking = await BookingRepository.instance.createBooking(
       name: name,
       whatsapp: nomorWa(whatsapp),
       slot: draft.slot,
@@ -302,7 +305,7 @@ class AppState extends ChangeNotifier {
         : savedWhatsapp;
     if (wa.isEmpty) return;
     try {
-      final latest = await ApiClient.fetchBooking(code, wa);
+      final latest = await BookingRepository.instance.fetchBooking(code, wa);
       final berubah = b == null || b.paymentStatus != latest.paymentStatus;
       _upsertBooking(latest);
       if (berubah) notifyListeners();
@@ -351,7 +354,7 @@ class AppState extends ChangeNotifier {
       notifyListeners();
     }
     try {
-      final summary = await ApiClient.fetchReviews();
+      final summary = await ReviewRepository.instance.fetchReviews();
       reviews = summary.items;
       reviewRating = summary.rating;
       reviewCount = summary.count;
@@ -376,7 +379,7 @@ class AppState extends ChangeNotifier {
     final name = savedName.trim().isNotEmpty
         ? savedName.trim()
         : (myTickets.isNotEmpty ? myTickets.first.name : 'Pengunjung');
-    await ApiClient.postReview(name: name, stars: stars, text: text);
+    await ReviewRepository.instance.postReview(name: name, stars: stars, text: text);
     await refreshReviews();
   }
 }

@@ -2,8 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sumber_sira/data/app_state.dart';
+import 'package:sumber_sira/features/chat/repository/chat_repository.dart';
 import 'package:sumber_sira/features/crowd/viewmodel/crowd_state.dart';
 import 'package:sumber_sira/models/booking.dart';
+import 'package:sumber_sira/models/live.dart';
 import 'package:sumber_sira/models/ticket.dart';
 import 'package:sumber_sira/utils/format.dart';
 import 'package:sumber_sira/utils/validators.dart';
@@ -128,5 +130,48 @@ void main() {
     expect(CrowdState.labelFor(10), 'Sepi');
     expect(CrowdState.labelFor(62), 'Sedang');
     expect(CrowdState.labelFor(95), 'Ramai');
+  });
+
+  test('jawaban chat yang diteruskan ke pengelola membawa questionId', () {
+    final a = ChatAnswer.fromJson({
+      'answer': 'Diteruskan ke pengelola.',
+      'matched': false,
+      'source': 'pengelola',
+      'questionId': 'ckq1abc2def3',
+    });
+    expect(a.matched, isFalse);
+    expect(a.questionId, 'ckq1abc2def3');
+    // Server lama tanpa questionId tetap terbaca.
+    expect(
+      ChatAnswer.fromJson({'answer': 'x', 'matched': true}).questionId,
+      '',
+    );
+
+    final r = ChatReply.fromJson({
+      'id': 'ckq1abc2def3',
+      'question': 'boleh bawa drone?',
+      'answer': 'Boleh, asal tidak mengganggu pengunjung lain.',
+      'answeredAt': '2026-12-01T05:00:00.000Z',
+    });
+    expect(r.answer, contains('Boleh'));
+    expect(r.answeredAt, isNotNull);
+  });
+
+  test('pertanyaan yang menunggu balasan pengelola tersimpan di HP', () async {
+    const repo = ChatRepository();
+    expect(await repo.pendingQuestions(), isEmpty);
+    await repo.addPending('aaaaaaaaaa1');
+    await repo.addPending('bbbbbbbbbb2');
+    await repo.addPending('aaaaaaaaaa1'); // tidak dobel
+    expect(await repo.pendingQuestions(), ['bbbbbbbbbb2', 'aaaaaaaaaa1']);
+    await repo.removePending(['bbbbbbbbbb2']);
+    expect(await repo.pendingQuestions(), ['aaaaaaaaaa1']);
+    // Maksimal 20 id, sama dengan batas GET /chat/answers.
+    for (var i = 0; i < 25; i++) {
+      await repo.addPending('cccccccccc$i');
+    }
+    final ids = await repo.pendingQuestions();
+    expect(ids.length, 20);
+    expect(ids.last, 'cccccccccc24');
   });
 }

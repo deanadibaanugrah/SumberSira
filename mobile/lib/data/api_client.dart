@@ -489,7 +489,20 @@ class ApiClient {
     ];
   }
 
-  // Kirim pertanyaan ke Tanya Sira (POST /chat). Pertanyaan yang tidak cocok dicatat server untuk admin.
+  // Balasan pengelola untuk pertanyaan yang diteruskan (GET /chat/answers?ids=a,b).
+  // Server hanya mengembalikan pertanyaan yang sudah dijawab; sisanya diabaikan.
+  static Future<List<ChatReply>> fetchChatAnswers(List<String> ids) async {
+    if (ids.isEmpty) return const [];
+    final data = await _getList(
+      '/chat/answers?ids=${Uri.encodeQueryComponent(ids.join(','))}',
+    );
+    return [
+      for (final e in data)
+        if (e is Map<String, dynamic>) ChatReply.fromJson(e),
+    ];
+  }
+
+  // Kirim pertanyaan ke Tanya Sira (POST /chat). Yang tidak terjawab diteruskan server ke pengelola.
   // history = beberapa pesan terakhir supaya pertanyaan lanjutan ("kalau anak-anak?") dimengerti.
   static Future<ChatAnswer> askChat(
     String message, {

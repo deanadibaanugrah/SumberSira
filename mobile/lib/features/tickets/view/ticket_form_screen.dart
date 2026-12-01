@@ -18,6 +18,8 @@ import '../../../widgets/common.dart';
 import '../../crowd/view/crowd_widgets.dart';
 import '../../../widgets/glass.dart';
 import '../../../widgets/motion.dart';
+import '../../booking/repository/payment_repository.dart';
+import '../repository/ticket_repository.dart';
 
 // Form beli tiket masuk. StatefulWidget karena isinya berubah saat pengguna mengisi.
 // Unsur materi: Form + TextFormField + validator (P6), TextEditingController, DropdownButton,
@@ -94,7 +96,7 @@ class _TicketFormScreenState extends State<TicketFormScreen> {
       _slotsError = null;
     });
     try {
-      final slots = await ApiClient.fetchTimeSlots();
+      final slots = await TicketRepository.instance.fetchTimeSlots();
       if (!mounted) return;
       setState(() {
         _slots = slots;
@@ -545,7 +547,7 @@ class _QrisSheetState extends State<_QrisSheet> {
   Future<void> _periksa() async {
     if (_pay.id.isEmpty || _pay.selesai || _pay.tutup) return;
     try {
-      final p = await ApiClient.fetchPayment(_pay.id);
+      final p = await PaymentRepository.instance.fetchPayment(_pay.id);
       if (!mounted) return;
       setState(() => _pay = p);
       if (p.selesai) _tuntaskan();
@@ -565,7 +567,7 @@ class _QrisSheetState extends State<_QrisSheet> {
     if (_confirming || _pay.id.isEmpty) return;
     setState(() => _confirming = true);
     try {
-      final p = await ApiClient.simulatePayment(_pay.id);
+      final p = await PaymentRepository.instance.simulatePayment(_pay.id);
       if (!mounted) return;
       setState(() {
         _pay = p;

@@ -13,6 +13,7 @@ import '../../../utils/routes.dart';
 import '../../../widgets/app_background.dart';
 import '../../../widgets/common.dart';
 import '../../../widgets/glass.dart';
+import '../repository/payment_repository.dart';
 
 // Halaman bayar QRIS booking: QR asli dari server (dibuat bersama booking di Checkout), batas waktu
 // bayar dari server, dan status pembayaran diperiksa ke server tiap 3 detik (bagian 6 planning).
@@ -76,7 +77,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
   Future<void> _periksa() async {
     if (_pay.id.isEmpty || _pay.selesai || _pay.tutup) return;
     try {
-      final p = await ApiClient.fetchPayment(_pay.id);
+      final p = await PaymentRepository.instance.fetchPayment(_pay.id);
       if (!mounted) return;
       setState(() {
         _pay = p;
@@ -105,7 +106,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
     if (_checking || _pay.id.isEmpty) return;
     setState(() => _checking = true);
     try {
-      final p = await ApiClient.simulatePayment(_pay.id);
+      final p = await PaymentRepository.instance.simulatePayment(_pay.id);
       if (!mounted) return;
       setState(() {
         _pay = p;

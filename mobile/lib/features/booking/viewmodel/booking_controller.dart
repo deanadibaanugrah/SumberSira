@@ -5,6 +5,7 @@ import '../../../data/api_client.dart';
 import '../../../models/booking.dart';
 import '../../../models/wahana.dart';
 import '../../../utils/routes.dart';
+import '../repository/booking_repository.dart';
 
 // Isi Sewa & Booking: jam kunjungan (selang 1 jam) dan jumlah tiap alat sewa atau wahana dari backend.
 // Disimpan di controller supaya daftar (BookingSection) dan bar total mengambang (BookingBar) memakai data yang sama.
@@ -35,8 +36,8 @@ class BookingController extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      final rides = await ApiClient.fetchWahana();
-      final pilihan = await ApiClient.fetchBookingSlots();
+      final rides = await BookingRepository.instance.fetchWahana();
+      final pilihan = await BookingRepository.instance.fetchBookingSlots();
       _loaded = rides;
       slots = [for (final s in pilihan) s.id];
       if (!slots.contains(slot)) slot = slots.isEmpty ? null : slots.first;
@@ -136,8 +137,8 @@ class BookingController extends ChangeNotifier {
     if (_reloading) return;
     _reloading = true;
     try {
-      final rides = await ApiClient.fetchWahana();
-      final pilihan = await ApiClient.fetchBookingSlots();
+      final rides = await BookingRepository.instance.fetchWahana();
+      final pilihan = await BookingRepository.instance.fetchBookingSlots();
       final slotBaru = [for (final s in pilihan) s.id];
       final berubah =
           !_ridesSama(rides, _loaded) || !_slotsSama(slotBaru, slots);

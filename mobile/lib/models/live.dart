@@ -44,15 +44,43 @@ class ChatAnswer {
     required this.answer,
     required this.matched,
     this.source = '',
+    this.questionId = '',
   });
 
   factory ChatAnswer.fromJson(Map<String, dynamic> j) => ChatAnswer(
     answer: j['answer'] as String? ?? '',
     matched: j['matched'] as bool? ?? false,
     source: j['source'] as String? ?? '',
+    questionId: j['questionId'] as String? ?? '',
   );
 
   final String answer;
+  // true = terjawab (AI atau FAQ); false = diteruskan ke pengelola.
   final bool matched;
+  // 'ai', 'faq', atau 'pengelola' (AI sedang tidak tersedia dan FAQ tidak cocok).
   final String source;
+  // Diisi bila pertanyaan diteruskan ke pengelola; dipakai untuk mengambil balasannya (GET /chat/answers).
+  final String questionId;
+}
+
+// Balasan pengelola untuk pertanyaan yang diteruskan chatbot (GET /chat/answers).
+class ChatReply {
+  const ChatReply({
+    required this.id,
+    required this.question,
+    required this.answer,
+    this.answeredAt,
+  });
+
+  factory ChatReply.fromJson(Map<String, dynamic> j) => ChatReply(
+    id: j['id'] as String? ?? '',
+    question: j['question'] as String? ?? '',
+    answer: j['answer'] as String? ?? '',
+    answeredAt: DateTime.tryParse(j['answeredAt'] as String? ?? ''),
+  );
+
+  final String id;
+  final String question;
+  final String answer;
+  final DateTime? answeredAt;
 }

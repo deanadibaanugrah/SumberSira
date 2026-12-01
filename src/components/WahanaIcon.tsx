@@ -3,7 +3,7 @@ import type { LucideIcon } from "lucide-react";
 
 // Ikon wahana/sewa. Untuk loker, ATV, dan bebek gayung dibuat SVG custom agar
 // bentuknya sama seperti ikon mobile (bukan kunci/motor/dayung generik).
-type Props = { name: string; size?: number; variant?: "mobile" | "admin"; className?: string };
+type Props = { name: string; size?: number; variant?: "mobile" | "admin"; className?: string; category?: string };
 
 const LUCIDE_ICONS: Record<string, LucideIcon> = {
   ring: LifeBuoy,
@@ -72,12 +72,26 @@ function DuckIcon({ size, className }: { size: number; className: string }) {
 }
 
 // Menerima id/icon dari data mobile ("loker","bebek-gayung") maupun admin ("locker","duck").
-export default function WahanaIcon({ name, size = 26, className = "" }: Props) {
+export default function WahanaIcon({ name, size = 26, className = "", category }: Props) {
   const key = (name || "").toLowerCase();
   if (key === "locker" || key === "loker") return <LokerIcon size={size} className={className} />;
   if (key === "atv") return <AtvIcon size={size} className={className} />;
   if (key === "duck" || key === "bebek-gayung" || key === "bebek") return <DuckIcon size={size} className={className} />;
 
-  const Icon = LUCIDE_ICONS[key] ?? LifeBuoy;
-  return <Icon size={size} strokeWidth={2.2} className={className} aria-hidden="true" />;
+  const Icon = LUCIDE_ICONS[key];
+  if (Icon) return <Icon size={size} strokeWidth={2.2} className={className} aria-hidden="true" />;
+
+  // Tebak dari slug/nama lama (mis. rideId "ban-kecil") sebelum fallback kategori.
+  if (key.includes("loker") || key.includes("locker")) return <LokerIcon size={size} className={className} />;
+  if (key.includes("bebek") || key.includes("duck")) return <DuckIcon size={size} className={className} />;
+  if (key.includes("atv")) return <AtvIcon size={size} className={className} />;
+  if (key.includes("kereta") || key.includes("train")) return <TrainFront size={size} strokeWidth={2.2} className={className} aria-hidden="true" />;
+  if (key.includes("flying")) return <Cable size={size} strokeWidth={2.2} className={className} aria-hidden="true" />;
+  if (key.includes("komedi") || key.includes("carousel")) return <FerrisWheel size={size} strokeWidth={2.2} className={className} aria-hidden="true" />;
+  if (key.includes("ban")) return <LifeBuoy size={size} strokeWidth={2.2} className={className} aria-hidden="true" />;
+
+  // Fallback sesuai kategori bila ikon tidak dikenali (data lama / id ride).
+  if (category === "Sewa Alat") return <LifeBuoy size={size} strokeWidth={2.2} className={className} aria-hidden="true" />;
+  if (category === "Wahana") return <TrainFront size={size} strokeWidth={2.2} className={className} aria-hidden="true" />;
+  return <LifeBuoy size={size} strokeWidth={2.2} className={className} aria-hidden="true" />;
 }

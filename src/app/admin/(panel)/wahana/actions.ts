@@ -43,7 +43,7 @@ export async function simpanWahana(raw: unknown): Promise<WahanaActionResult> {
       })
     : await apiFetch("/admin/rides", {
         method: "POST",
-        body: JSON.stringify({ ...fields, icon: fields.category === "Sewa Alat" ? "ring" : "carousel" }),
+        body: JSON.stringify(fields),
       });
 
   if (!res.ok) return failFrom(res.status);

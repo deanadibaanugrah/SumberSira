@@ -33,7 +33,7 @@ export default function DaftarWahana({ visible, filter, onFilter, onEdit, onRemo
         {hal.slice.map((w) => (
           <li key={w.id} className="rounded-2xl bg-paper p-3">
             <div className="flex items-start gap-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-ink"><WahanaIcon name={w.icon} variant="admin" size={17} /></span>
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-ink"><WahanaIcon name={w.icon} variant="admin" size={17} category={w.category} /></span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[15px] font-semibold text-ink">{w.name}</p>
                 <p className="mt-0.5 font-mono text-sm text-ink">{rupiah(w.price)}{w.unit && <span className="text-xs text-abu"> / {w.unit}</span>}</p>
@@ -69,7 +69,7 @@ export default function DaftarWahana({ visible, filter, onFilter, onEdit, onRemo
               <tr key={w.id} className="bg-paper [&>td:first-child]:rounded-l-2xl [&>td:last-child]:rounded-r-2xl">
                 <td className="h-[52px] pl-3">
                   <span className="flex items-center gap-3">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-paper text-ink"><WahanaIcon name={w.icon} variant="admin" size={17} /></span>
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-paper text-ink"><WahanaIcon name={w.icon} variant="admin" size={17} category={w.category} /></span>
                     <span className="text-[15px] font-semibold text-ink">{w.name}</span>
                   </span>
                 </td>

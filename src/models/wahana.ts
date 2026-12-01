@@ -9,4 +9,4 @@ export type WahanaItem = {
   status: string;
 };
 
-export type WahanaInput = { id?: string; name: string; category: string; price: number; unit: string; status: string };
+export type WahanaInput = { id?: string; name: string; category: string; price: number; unit: string; status: string; icon: string };

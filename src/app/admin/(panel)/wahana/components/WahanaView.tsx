@@ -18,7 +18,7 @@ import StatWahana from "./StatWahana";
 // Data datang dari server (DAL). Tambah/edit/hapus memanggil Server Action yang dicek perannya di server.
 // File ini memegang data dan pilihan pengguna, lalu menyusun bagian-bagiannya (PesanAkses, StatWahana, DaftarWahana, FormWahana).
 // Isi awal form saat menambah wahana baru.
-const EMPTY = { name: "", category: "Wahana", price: "", unit: "", status: "Aktif" };
+const EMPTY = { name: "", category: "Wahana", price: "", unit: "", status: "Aktif", icon: "train" };
 // Pesan untuk setiap penolakan dari Server Action.
 const ERROR_TEXT = {
   UNAUTHORIZED: "Sesi login habis (401). Silakan masuk lagi.",

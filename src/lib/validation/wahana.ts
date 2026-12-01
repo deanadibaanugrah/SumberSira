@@ -22,6 +22,8 @@ export function parseWahanaInput(raw: unknown): WahanaInput | null {
   if (!Number.isInteger(price) || price < 500 || price > 1_000_000) return null;
   if (typeof r.category !== "string" || !CATEGORIES.includes(r.category)) return null;
   if (typeof r.status !== "string" || !STATUSES.includes(r.status)) return null;
+  const icon = typeof r.icon === "string" ? r.icon.trim() : "";
+  if (!icon || icon.length > 30) return null;
   const id = typeof r.id === "string" && r.id ? r.id : undefined;
-  return { id, name, unit, price, category: r.category, status: r.status };
+  return { id, name, unit, price, category: r.category, status: r.status, icon };
 }

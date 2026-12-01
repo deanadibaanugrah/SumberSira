@@ -194,10 +194,12 @@ Hanya ada **dua** fitur AI. Grafik keramaian dan Insight di admin **bukan AI**: 
 
 **1. Chatbot Tanya Sira (aplikasi pengunjung).** Pertanyaan cepat diambil dari `GET /chat/quick-questions` dan
 **diatur admin** di halaman Chatbot & FAQ (tambah, kurangi, ubah; 1 sampai 6 tombol). Setiap pesan dikirim ke `POST /chat`:
-tombol cepat dijawab persis seperti FAQ buatan admin (tanpa AI); pertanyaan bebas dijawab AI (Google Gemini tier gratis) yang **hanya boleh memakai
-data resmi** dari database (harga, parkir, wahana, jam datang, keramaian, dan FAQ admin), tidak boleh mengarang. Bila datanya
-tidak ada, AI berkata belum tahu dan pertanyaan masuk ke daftar Belum Terjawab untuk dijawab admin lewat FAQ baru. Tanpa kunci
-AI (`AI_API_KEY` di backend, gratis dari aistudio.google.com), chatbot memakai pencocokan kata kunci FAQ. Status AI dan jatah harian tampil di halaman
+tombol cepat dijawab persis seperti FAQ buatan admin (tanpa AI); pertanyaan bebas dijawab AI (Google Gemini tier gratis). Angka dan aturan resmi (harga, parkir, wahana, jam datang,
+keramaian, pembayaran) **hanya dari data resmi** di database, tidak boleh mengarang; pertanyaan umum seputar Sumber Sira (lokasi,
+suasana, tips berkunjung, tempat sekitar) dijawab dari pengetahuan AI. Bila AI tidak bisa menjawab, atau jatah AI habis dan FAQ
+tidak cocok, pertanyaan **diteruskan ke pengelola**: pengunjung diberi tahu jawabannya butuh waktu, admin menjawab di Belum Terjawab
+(sekaligus jadi FAQ baru), lalu balasan muncul sendiri di chat aplikasi dengan label Dijawab pengelola. Tanpa kunci
+AI (`AI_API_KEY` di backend, gratis dari aistudio.google.com), chatbot memakai pencocokan kata kunci FAQ lalu meneruskan sisanya ke pengelola. Status AI dan jatah harian tampil di halaman
 Chatbot & FAQ.
 
 **2. AI Photo Studio (aplikasi pengunjung).** Foto dari galeri atau kamera diunggah ke `POST /ai-photo`. AI menilai

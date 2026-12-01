@@ -13,7 +13,7 @@ import '../../../widgets/motion.dart';
 // Chatbot Tanya Sira yang mengambang di Beranda.
 // Tertutup: gelembung kaca Hijau Tua berisi ikon chat yang bisa digeser ke mana saja.
 // Diketuk: membesar menjadi panel chat kaca (bukan layar penuh, bukan halaman baru).
-// Jawaban berasal dari backend (POST /chat); pertanyaan yang belum cocok dicatat untuk admin.
+// Jawaban berasal dari backend (POST /chat); yang tidak bisa dijawab diteruskan ke pengelola dan balasannya muncul di sini.
 class FloatingChat extends StatefulWidget {
   const FloatingChat({super.key});
 

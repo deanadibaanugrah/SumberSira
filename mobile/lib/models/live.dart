@@ -37,8 +37,8 @@ class CrowdInfo {
   final List<({String hour, int count})> forecast;
 }
 
-// Jawaban POST /chat. matched false = belum ada jawabannya; server mencatat pertanyaannya untuk admin.
-// source: "faq" = jawaban tulisan admin, "ai" = dijawab AI dari data resmi.
+// Jawaban POST /chat. matched false = diteruskan ke pengelola (server mencatatnya di Belum Terjawab).
+// source: "faq" = jawaban tulisan admin, "ai" = dijawab AI, "pengelola" = AI tidak tersedia dan FAQ tidak cocok.
 class ChatAnswer {
   const ChatAnswer({
     required this.answer,

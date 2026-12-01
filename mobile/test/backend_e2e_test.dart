@@ -243,7 +243,7 @@ void main() {
         },
       );
 
-      test('chat: pertanyaan cocok dijawab FAQ, yang tidak cocok dicatat untuk admin', () async {
+      test('chat: pertanyaan cocok dijawab FAQ, yang tidak cocok diteruskan ke pengelola', () async {
         final chat = ChatController.instance;
         await chat.init();
         expect(chat.quickQuestions, isNotEmpty);
@@ -255,6 +255,9 @@ void main() {
         final unknown = await ApiClient.askChat('boleh bawa drone ke kolam?');
         expect(unknown.matched, isFalse);
         expect(unknown.answer, isNotEmpty);
+        // Diteruskan ke pengelola: aplikasi menerima id untuk mengambil balasannya nanti.
+        expect(unknown.questionId, isNotEmpty);
+        expect(await ApiClient.fetchChatAnswers([unknown.questionId]), isEmpty);
       });
 
       test('pertanyaan tak cocok tampil di admin; dibuat FAQ lalu pertanyaan dihapus', () async {

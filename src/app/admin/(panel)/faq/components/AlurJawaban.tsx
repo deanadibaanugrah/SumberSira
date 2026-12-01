@@ -3,7 +3,7 @@ import { Bot, MessageSquareText, UserRound } from "lucide-react";
 import { Card } from "@/components/admin/ui";
 
 // Penjelasan singkat cara Tanya Sira menjawab: tombol cepat dan FAQ dijawab persis tulisan admin, pertanyaan bebas dijawab AI
-// hanya dari data resmi, dan yang tidak diketahui dicatat untuk admin.
+// (angka resmi hanya dari data), dan yang tidak bisa dijawab diteruskan ke pengelola.
 export default function AlurJawaban() {
   const langkah = [
     { icon: MessageSquareText, judul: "1. Tombol cepat dan FAQ", isi: "Tombol di aplikasi yang cocok dengan kata kunci FAQ dijawab persis seperti yang kamu tulis, tanpa AI." },

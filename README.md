@@ -50,7 +50,7 @@ Perintah lain:
 
 ### Menjalankan bersama backend
 
-Login admin, Wahana & Harga, tiket, Live Crowd, booking, pembayaran, ulasan, galeri, Insight, akun petugas, chat,
+Login admin, Wahana & Harga, tiket, Live Crowd, booking, pembayaran, ulasan, galeri, akun petugas, chat,
 dan AI Photo diambil dari backend, yaitu repo
 [SumberSira-backend](https://github.com/nibrasalghifary7/SumberSira-backend) (Express, Prisma, PostgreSQL di Neon).
 Aplikasi mobile memakai backend yang sama.
@@ -101,7 +101,7 @@ Web admin sudah responsif: di HP tabel berubah menjadi daftar kartu, jadi semua 
 dari layar kecil.
 
 Semua fitur butuh backend: login dan sesi admin, tiket, booking dan pembayaran, Live Crowd, ulasan, galeri,
-Insight, harga, akun petugas, chat, dan AI Photo. Kalau backend belum jalan, halaman admin menampilkan pesan
+harga, akun petugas, chat, dan AI Photo. Kalau backend belum jalan, halaman admin menampilkan pesan
 "tidak bisa memuat" dan aplikasi mobile menampilkan galat dengan tombol coba lagi. Wahana, jam booking, dan harga
 di mobile masih punya cadangan lokal supaya halaman itu tetap bisa dibuka.
 
@@ -190,7 +190,7 @@ Di kode, bagian yang memakai materi kuliah diberi komentar penanda, misalnya `//
 
 ## Fitur AI
 
-Hanya ada **dua** fitur AI. Grafik keramaian dan Insight di admin **bukan AI**: dihitung dari tiket yang discan petugas.
+Hanya ada **dua** fitur AI. Grafik keramaian di admin **bukan AI**: dihitung dari tiket yang discan petugas.
 
 **1. Chatbot Tanya Sira (aplikasi pengunjung).** Pertanyaan cepat diambil dari `GET /chat/quick-questions` dan
 **diatur admin** di halaman Chatbot & FAQ (tambah, kurangi, ubah; 1 sampai 6 tombol). Setiap pesan dikirim ke `POST /chat`:
@@ -221,7 +221,7 @@ dibagikan, atau dikirim ke Galeri Komunitas untuk disetujui admin.
 | Halaman hasil input | Tabel ikut berubah setelah aksi | `eticket_screen.dart`, `invoice_screen.dart`, `tickets_tab.dart` |
 | Navigasi dan validasi | Sidebar, redirect login, validasi form | Named routes, tab bawah, validasi nama dan WhatsApp |
 | Data | Dari backend (tiket, booking, pembayaran, keramaian, chat, ulasan, galeri, wahana, harga, akun) | Dari backend (semua fitur; cadangan lokal hanya untuk wahana, jam, dan harga) |
-| AI | Admin mengatur FAQ dan tombol jawaban cepat serta memantau status chatbot AI; halaman Insight berbasis aturan (bukan AI) | Chatbot Tanya Sira dan AI Photo Studio (lihat bagian Fitur AI) |
+| AI | Admin mengatur FAQ dan tombol jawaban cepat serta memantau status chatbot AI | Chatbot Tanya Sira dan AI Photo Studio (lihat bagian Fitur AI) |
 
 ## Screenshot
 
@@ -264,7 +264,6 @@ Tangkapan layar di atas diambil dari aplikasi yang berjalan; desain acuannya ada
 | `/admin` | Dashboard Overview (kartu ringkasan, grafik batang pill beranimasi, ringkasan hari ini, booking masuk, heatmap keramaian seminggu, tiket online hari ini, wahana terpopuler, pendapatan 7 hari). Angka keramaian dan tiket dari tiket yang discan |
 | `/admin/booking` | Booking Sewa & Wahana (filter, cari lewat kotak cari di header, detail booking, konfirmasi/tolak) |
 | `/admin/tiket` | Tiket & Check-in: scan kode tiket di pintu masuk, daftar tiket hari ini, check-in dan keluar |
-| `/admin/insight` | Insight (berbasis aturan, bukan AI): rating dan sebaran ulasan, keramaian saat ini, jam terpadat, dan saran dari `GET /admin/insight`. Bagian lama yang datanya tidak disediakan backend (grafik per 30 menit, rincian tiket, pola 7 hari, pilih tanggal, unduh CSV) disembunyikan. Analisisnya aturan, bukan LLM |
 | `/admin/galeri` | Galeri & Konten (moderasi foto kiriman pengunjung dari backend, urut terbaru/terlama, tampilan grid atau daftar) |
 | `/admin/faq` | Chatbot & FAQ: kelola FAQ jawaban cepat, lihat pertanyaan pengunjung yang belum terjawab. Menjawab = membuat FAQ baru lalu menghapus pertanyaan itu |
 | `/admin/wahana` | Wahana & Harga (filter kategori, tambah, edit, hapus) dan harga tiket masuk, kapasitas, serta tarif parkir. Petugas hanya melihat; admin bisa mengubah |
@@ -312,7 +311,7 @@ akun itu (peran admin atau petugas).
 Cara mencoba:
 
 1. Buka `/admin/wahana` tanpa login: diarahkan ke login, setelah masuk kembali ke Wahana.
-2. Masuk sebagai Petugas: sidebar hanya 5 menu. Buka `/admin/insight` atau `/admin/staff` lewat alamat langsung: halaman 403.
+2. Masuk sebagai Petugas: sidebar hanya 4 menu (Dashboard, Booking, Tiket, Wahana & Harga). Buka `/admin/faq` atau `/admin/staff` lewat alamat langsung: halaman 403.
 3. Masih sebagai Petugas, tekan hapus atau edit di Wahana & Harga: server menolak dengan `403 FORBIDDEN`.
 4. Masuk sebagai Admin: semua menu terbuka dan harga bisa diubah.
 5. DevTools, tab Application, lalu Cookies: cookie `ss_admin_session` bertanda HttpOnly, Secure, SameSite Lax.
@@ -344,7 +343,7 @@ mobile/                Aplikasi pengunjung (Flutter), lihat bagian Aplikasi Mobi
 desain/                Aset gambar
   foto/                Foto asli Sumber Sira yang dipakai aplikasi (di-import lewat src/lib/foto.ts)
   screenshot/          Tangkapan layar aplikasi untuk README
-  HI-FI · Web Admin ·  Ekspor PNG 11 halaman web admin dari Figma (acuan tampilan, diekspor 1×)
+  HI-FI · Web Admin ·  Ekspor PNG 10 halaman web admin dari Figma (acuan tampilan, diekspor 1×)
 src/app/               Halaman (App Router). Tiap halaman punya folder components/ berisi section-nya,
                        page.tsx hanya menyusun section. Folder (nama) = route group, tidak mengubah alamat
   admin/login/         Halaman login admin, alamat /admin/login
@@ -357,7 +356,6 @@ src/app/               Halaman (App Router). Tiap halaman punya folder component
                        WahanaPopuler, PendapatanMingguan, LiveCrowdStat, TiketTerjualStat, Today
     booking/components/  BookingView (data + pilihan), StatBooking, DaftarBooking, DetailBooking
     tiket/components/    TiketView, StatTiket, ScanTiket, CheckinTerbaru, DaftarTiket
-    insight/components/  InsightView, StatInsight, SebaranRating, SaranInsight
     galeri/components/   GaleriView, StatGaleri, ToolbarGaleri, FotoGrid, FotoList, AiBadge, AksiFoto
     faq/components/      FaqView, StatFaq, AlurJawaban, DaftarFaq, BelumTerjawab, FormFaq
     wahana/components/   WahanaView, PesanAkses, StatWahana, DaftarWahana, FormWahana, PricingCard
@@ -404,7 +402,7 @@ src/lib/               Utilitas tanpa state
 
 - Ukuran mengikuti Figma: frame mobile **375 × 812** dan admin **1440 × 900**. PNG admin di `desain/` diekspor 1×
   (1 px di kode = 1 px di PNG); Chatbot & FAQ lebih tinggi karena memuat kartu Alur Jawaban dan Tombol Jawaban Cepat.
-  Ada 11 halaman, sama dengan menu web admin. Ukuran teks, jarak, dan kartu diukur dari PNG.
+  Ada 10 halaman: 8 menu web admin ditambah Login dan Akun & Sesi. Ukuran teks, jarak, dan kartu diukur dari PNG.
 - Tampilan mobile mengikuti gaya iOS 27 (Liquid Glass), hanya mode terang, dengan dua lapisan yang jelas:
   lapisan navigasi (tab bar, nav bar saat digulir, CTA mengambang, sheet) dari kaca, lapisan konten (kartu, list, foto, form) permukaan putih solid.
   Kaca terang = Putih 72% + blur + garis tepi Putih 50% + bayangan 0 8 24 Ink 10%; kaca gelap = Putih 12% + blur; CTA primer = Hijau Tua 85%.

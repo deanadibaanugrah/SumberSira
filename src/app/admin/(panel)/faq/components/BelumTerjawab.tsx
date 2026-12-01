@@ -15,7 +15,8 @@ const waktu = (iso: string) => {
   return Number.isNaN(tanggal.getTime()) ? "-" : WAKTU.format(tanggal);
 };
 
-// Pertanyaan pengunjung yang belum cocok dengan FAQ mana pun. Dijawab dengan membuat FAQ baru.
+// Pertanyaan yang diteruskan Tanya Sira ke pengelola (AI tidak bisa menjawab atau jatahnya habis). Jawabannya
+// dikirim ke chat pengunjung dan disimpan sebagai FAQ baru.
 export default function BelumTerjawab({ pending, ready, onAnswer, onRemove }: BelumTerjawabProps) {
   const hal = useHalaman(pending);
   return (
@@ -23,7 +24,7 @@ export default function BelumTerjawab({ pending, ready, onAnswer, onRemove }: Be
       <div className="flex items-start justify-between gap-3 px-1">
         <div>
           <h2 className="text-lg font-semibold leading-tight">Belum Terjawab</h2>
-          <p className="mt-1.5 text-[13px] text-white/70">Pertanyaan pengunjung yang belum cocok dengan FAQ</p>
+          <p className="mt-1.5 text-[13px] text-white/70">Pertanyaan yang diteruskan Tanya Sira ke pengelola</p>
         </div>
         {pending.length > 0 && (
           <span className="shrink-0 rounded-full border border-white/12 bg-white/12 px-3 py-1.5 text-xs font-semibold leading-none">{pending.length} pertanyaan</span>

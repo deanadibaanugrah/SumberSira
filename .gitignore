@@ -43,3 +43,8 @@ next-env.d.ts
 
 # api client / local tools
 postman/
+
+# file instruksi editor dan agen lokal (dibuat otomatis oleh next dev, tidak ikut repo)
+/AGENTS.md
+/CLAUDE.md
+.vscode/

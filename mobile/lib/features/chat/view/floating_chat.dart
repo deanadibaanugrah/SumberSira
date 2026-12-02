@@ -121,32 +121,35 @@ class _FloatingChatState extends State<FloatingChat> {
         // Titik coral = ada balasan pengelola yang belum dilihat.
         child: ListenableBuilder(
           listenable: _chat,
-          builder: (context, _) => Stack(
-            clipBehavior: Clip.none,
-            children: [
-              const Icon(
-                CupertinoIcons.chat_bubble_2_fill,
-                color: Colors.white,
-                size: 26,
-              ),
-              if (_chat.unread > 0)
-                Positioned(
-                  right: -3,
-                  top: -3,
-                  child: Semantics(
-                    label: 'Ada balasan baru dari pengelola',
-                    child: Container(
-                      width: 11,
-                      height: 11,
-                      decoration: BoxDecoration(
-                        color: AppColors.coral,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 1.5),
+          // Center supaya Stack seukuran ikon; tanpa ini ikon menempel di pojok kiri atas gelembung.
+          builder: (context, _) => Center(
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                const Icon(
+                  CupertinoIcons.chat_bubble_2_fill,
+                  color: Colors.white,
+                  size: 26,
+                ),
+                if (_chat.unread > 0)
+                  Positioned(
+                    right: -3,
+                    top: -3,
+                    child: Semantics(
+                      label: 'Ada balasan baru dari pengelola',
+                      child: Container(
+                        width: 11,
+                        height: 11,
+                        decoration: BoxDecoration(
+                          color: AppColors.coral,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 1.5),
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

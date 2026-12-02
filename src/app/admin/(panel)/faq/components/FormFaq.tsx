@@ -47,7 +47,7 @@ export default function FormFaq({ form, saving, notice, onChange, onSave, onClos
             <span>Aktif: FAQ ini dipakai Tanya Sira saat menjawab pengunjung.</span>
           </label>
         )}
-        {jawab && <p className="rounded-xl bg-paper px-4 py-2.5 text-[13px] leading-snug text-abu">FAQ baru dibuat dari pertanyaan ini, lalu pertanyaannya dihapus dari daftar. Pertanyaan serupa berikutnya dijawab otomatis.</p>}
+        {jawab && <p className="rounded-xl bg-paper px-4 py-2.5 text-[13px] leading-snug text-abu">Jawabanmu dikirim ke chat pengunjung yang bertanya dan disimpan sebagai FAQ, jadi pertanyaan serupa dijawab otomatis. Jangan tulis data pribadi di sini.</p>}
         {notice && <p role="alert" className="rounded-xl bg-coral/12 px-4 py-2.5 text-sm text-coral">{notice}</p>}
         <div className="flex justify-end gap-3 pt-2">
           <SecondaryButton onClick={onClose}>Batal</SecondaryButton>

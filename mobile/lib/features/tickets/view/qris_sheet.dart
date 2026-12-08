@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../data/api_client.dart';
@@ -32,6 +33,17 @@ class QrisSheetState extends State<QrisSheet> {
   bool _confirming = false;
   // Pesan gagal dari tombol "Saya Sudah Bayar", tampil di bawah indikator menunggu.
   String? _galat;
+  // True setelah link gambar QR disalin (mode Midtrans).
+  bool _disalin = false;
+
+  // Mode Midtrans: QRIS Simulator sandbox meminta URL gambar QR (bukan isi QR), jadi link
+  // gambar dari Midtrans bisa disalin lalu ditempel di simulator. Di produksi tetap berguna
+  // untuk membuka QR di perangkat lain.
+  Future<void> _salinLinkQr(String url) async {
+    await Clipboard.setData(ClipboardData(text: url));
+    if (!mounted) return;
+    setState(() => _disalin = true);
+  }
 
   @override
   void initState() {
@@ -226,6 +238,22 @@ class QrisSheetState extends State<QrisSheet> {
               style: AppText.footnote.copyWith(
                 color: AppColors.coral,
                 fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+          if (!_pay.simulasi && (_pay.qrUrl?.isNotEmpty ?? false)) ...[
+            const SizedBox(height: 4),
+            Center(
+              child: TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: AppColors.forest),
+                onPressed: () => _salinLinkQr(_pay.qrUrl!),
+                icon: Icon(
+                  _disalin ? Icons.check_rounded : Icons.copy_rounded,
+                  size: 16,
+                ),
+                label: Text(
+                  _disalin ? 'Link gambar QR disalin' : 'Salin link gambar QR',
+                ),
               ),
             ),
           ],

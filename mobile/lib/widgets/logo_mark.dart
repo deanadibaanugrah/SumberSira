@@ -54,6 +54,21 @@ class _LogoMarkState extends State<LogoMark>
   }
 }
 
+// Logo tanpa animasi (posisi akhir animasi: tetes, percikan, riak, dan tulisan sudah lengkap).
+// Dipakai di gambar yang dibuat di luar layar, mis. struk pembayaran.
+class LogoDiam extends StatelessWidget {
+  const LogoDiam({super.key, this.size = 40, this.ring = false});
+
+  final double size;
+  final bool ring;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: size,
+    child: CustomPaint(painter: _LogoPainter(1, ring)),
+  );
+}
+
 class _LogoPainter extends CustomPainter {
   _LogoPainter(this.t, this.ring);
 

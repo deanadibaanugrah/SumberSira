@@ -7,11 +7,11 @@ import '../../../models/booking.dart';
 import '../../../models/ticket.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/format.dart';
-import '../../../utils/launcher.dart';
 import '../../../utils/routes.dart';
 import '../../../widgets/app_background.dart';
 import '../../../widgets/common.dart';
 import '../../../widgets/glass.dart';
+import '../../../widgets/struk.dart';
 
 // Booking Berhasil & Invoice: tampil setelah pembayaran QRIS, berisi tanda berhasil (hero), QR kode booking,
 // dan rincian yang sudah dibayar. Juga dibuka dari Riwayat di Tiket & Booking. Faktur dibaca dari server
@@ -26,6 +26,9 @@ class InvoiceScreen extends StatefulWidget {
 }
 
 class _InvoiceScreenState extends State<InvoiceScreen> {
+  // True selama gambar invoice dibuat, supaya tombol tidak ditekan dua kali.
+  bool _membuatGambar = false;
+
   @override
   void initState() {
     super.initState();
@@ -33,15 +36,39 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
     AppState.instance.refreshBooking(widget.code);
   }
 
-  // Isi pesan WhatsApp berisi ringkasan invoice.
-  String _waMessage(Booking b) => [
-    'Invoice Sumber Sira',
-    'Kode: ${b.code}',
-    'Nama: ${b.name}',
-    'Jam: ${labelJam(b.slot)}',
-    'Item: ${b.itemsText}',
-    'Total: ${rupiah(b.total)} (${b.labelPembayaran})',
-  ].join('\n');
+  // Isi struk gambar invoice: rincian item per baris seperti struk mobile banking.
+  StrukData _struk(Booking b) => StrukData(
+    jenis: 'Invoice Sewa',
+    judul: 'Pembayaran Berhasil',
+    kode: b.code,
+    nominal: rupiah(b.total),
+    baris: [
+      ('Nama Pemesan', b.name),
+      ('Waktu Kunjungan', labelJam(b.slot)),
+      (
+        'Dibayar',
+        '${b.date.isEmpty ? tanggalHariIni() : b.date}, ${b.orderedAt}',
+      ),
+      ('WhatsApp', samarkanNomor(b.whatsapp)),
+      ('Pembayaran', b.labelPembayaran),
+    ],
+    rincian: [
+      for (final l in b.lines) ('${l.qty}x ${l.name}', rupiah(l.subtotal)),
+    ],
+    qr: b.code,
+    catatanQr: 'Tunjukkan QR ini di pintu masuk.',
+    namaFile: 'Invoice-Sumber-Sira-${b.code}.png',
+    pesan:
+        'Invoice Sumber Sira ${b.code}, total ${rupiah(b.total)}. Tunjukkan QR di gambar ini di pintu masuk.',
+  );
+
+  // Membuat gambar invoice lalu membuka menu bagikan (pilih WhatsApp atau simpan ke galeri).
+  Future<void> _kirimGambar(Booking b) async {
+    if (_membuatGambar) return;
+    setState(() => _membuatGambar = true);
+    await bagikanStruk(context, _struk(b));
+    if (mounted) setState(() => _membuatGambar = false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -191,15 +218,21 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                TintedButton(
-                  label: 'Kirim Invoice ke WhatsApp',
-                  icon: CupertinoIcons.paperplane,
-                  onPressed: () =>
-                      kirimWhatsApp(context, b.whatsapp, _waMessage(b)),
-                ),
-                const SizedBox(height: 8),
+                // Invoice dikirim sebagai gambar hanya bila sudah lunas, supaya tidak dikira bukti bayar.
+                if (lunas) ...[
+                  TintedButton(
+                    label: _membuatGambar
+                        ? 'Membuat gambar...'
+                        : 'Kirim Invoice ke WhatsApp',
+                    icon: CupertinoIcons.square_arrow_up,
+                    onPressed: _membuatGambar ? null : () => _kirimGambar(b),
+                  ),
+                  const SizedBox(height: 8),
+                ],
                 Text(
-                  'Riwayat invoice tersimpan di nomor ${b.whatsapp}.',
+                  lunas
+                      ? 'Invoice dikirim sebagai gambar. Pilih WhatsApp di menu bagikan, atau simpan ke galeri. Riwayatnya tersimpan di nomor ${b.whatsapp}.'
+                      : 'Riwayat invoice tersimpan di nomor ${b.whatsapp}.',
                   textAlign: TextAlign.center,
                   style: AppText.footnote,
                 ),

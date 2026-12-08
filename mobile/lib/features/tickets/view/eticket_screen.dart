@@ -8,11 +8,11 @@ import '../../../data/app_state.dart';
 import '../../../models/ticket.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/format.dart';
-import '../../../utils/launcher.dart';
 import '../../../utils/routes.dart';
 import '../../../widgets/app_background.dart';
 import '../../../widgets/common.dart';
 import '../../../widgets/glass.dart';
+import '../../../widgets/struk.dart';
 import '../../crowd/view/crowd_widgets.dart';
 import 'qris_sheet.dart';
 
@@ -31,6 +31,8 @@ class ETicketScreen extends StatefulWidget {
 
 class _ETicketScreenState extends State<ETicketScreen> {
   Timer? _poll;
+  // True selama gambar e-tiket dibuat, supaya tombol tidak ditekan dua kali.
+  bool _membuatGambar = false;
 
   String get code => widget.code;
 
@@ -69,16 +71,49 @@ class _ETicketScreenState extends State<ETicketScreen> {
     TicketStatus.out: 'Tiket sudah dipakai. Terima kasih sudah berkunjung!',
   };
 
-  // Isi pesan WhatsApp berisi ringkasan e-tiket.
-  String _waMessage(Ticket t) => [
-    'E-Tiket Sumber Sira',
-    'Kode: ${t.code}',
-    'Nama: ${t.name}',
-    'Pengunjung: ${t.people} orang',
-    'Berlaku: ${t.date.isEmpty ? tanggalHariIni() : t.date}',
-    'Total: ${t.total == null ? '—' : rupiah(t.total!)}',
-    'Tunjukkan kode ini ke petugas di pintu masuk.',
-  ].join('\n');
+  // Isi struk gambar e-tiket: data yang sama dengan kartu di layar, nomor WhatsApp disamarkan.
+  StrukData _struk(Ticket t) {
+    final lunas = t.paymentStatus == PaymentStatus.paid;
+    return StrukData(
+      jenis: 'E-Tiket Masuk',
+      judul: lunas ? 'Pembayaran Berhasil' : 'Bayar Tunai di Loket',
+      lunas: lunas,
+      kode: t.code,
+      nominal: t.total == null ? '—' : rupiah(t.total!),
+      baris: [
+        ('Nama', t.name),
+        (
+          'Pengunjung',
+          '${t.adults} orang${t.kids > 0 ? ' + ${t.kids} balita' : ''}',
+        ),
+        ('Parkir', t.parking.label),
+        ('Jam datang', t.arrival.isEmpty ? '-' : t.arrival),
+        ('Berlaku', t.date.isEmpty ? tanggalHariIni() : t.date),
+        ('Dibeli', 'Pukul ${t.boughtAt}'),
+        ('WhatsApp', samarkanNomor(t.whatsapp)),
+        ('Pembayaran', t.labelPembayaran),
+      ],
+      qr: t.code,
+      catatanQr: switch (t.status) {
+        TicketStatus.waiting => 'Tunjukkan QR ini ke petugas di pintu masuk.',
+        TicketStatus.inside =>
+          'Sudah masuk${t.checkInAt == null ? '' : ' pukul ${t.checkInAt}'}. Selamat bermain air!',
+        TicketStatus.out =>
+          'Tiket sudah dipakai. Terima kasih sudah berkunjung!',
+      },
+      namaFile: 'E-Tiket-Sumber-Sira-${t.code}.png',
+      pesan:
+          'E-Tiket Sumber Sira ${t.code}. Tunjukkan QR di gambar ini ke petugas di pintu masuk.',
+    );
+  }
+
+  // Membuat gambar e-tiket lalu membuka menu bagikan (pilih WhatsApp atau simpan ke galeri).
+  Future<void> _kirimGambar(Ticket t) async {
+    if (_membuatGambar) return;
+    setState(() => _membuatGambar = true);
+    await bagikanStruk(context, _struk(t));
+    if (mounted) setState(() => _membuatGambar = false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -210,37 +245,38 @@ class _ETicketScreenState extends State<ETicketScreen> {
                                         ),
                                       )
                                     else
-                                    Opacity(
-                                      opacity: t.status == TicketStatus.waiting
-                                          ? 1
-                                          : .45,
-                                      child: Container(
-                                        padding: const EdgeInsets.all(14),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(
-                                            22,
+                                      Opacity(
+                                        opacity:
+                                            t.status == TicketStatus.waiting
+                                            ? 1
+                                            : .45,
+                                        child: Container(
+                                          padding: const EdgeInsets.all(14),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(
+                                              22,
+                                            ),
+                                            border: Border.all(
+                                              color: AppColors.line,
+                                            ),
                                           ),
-                                          border: Border.all(
-                                            color: AppColors.line,
+                                          child: QrImageView(
+                                            data: t.code,
+                                            size: 200,
+                                            eyeStyle: const QrEyeStyle(
+                                              eyeShape: QrEyeShape.square,
+                                              color: AppColors.ink,
+                                            ),
+                                            dataModuleStyle:
+                                                const QrDataModuleStyle(
+                                                  dataModuleShape:
+                                                      QrDataModuleShape.square,
+                                                  color: AppColors.ink,
+                                                ),
                                           ),
-                                        ),
-                                        child: QrImageView(
-                                          data: t.code,
-                                          size: 200,
-                                          eyeStyle: const QrEyeStyle(
-                                            eyeShape: QrEyeShape.square,
-                                            color: AppColors.ink,
-                                          ),
-                                          dataModuleStyle:
-                                              const QrDataModuleStyle(
-                                                dataModuleShape:
-                                                    QrDataModuleShape.square,
-                                                color: AppColors.ink,
-                                              ),
                                         ),
                                       ),
-                                    ),
                                     const SizedBox(height: 14),
                                     Text(
                                       t.code,
@@ -305,18 +341,20 @@ class _ETicketScreenState extends State<ETicketScreen> {
                   ),
                   const SizedBox(height: 16),
                 ],
-                // Tanpa login: e-tiket dikirim ke WhatsApp pemesan dan riwayatnya dicari lewat nomor itu.
-                // Tiket QRIS yang belum lunas tidak dikirim, karena belum bisa dipakai masuk.
+                // Tanpa login: e-tiket dikirim sebagai gambar (seperti bukti transfer mobile banking)
+                // dan riwayatnya dicari lewat nomor WhatsApp. Tiket QRIS yang belum lunas tidak dikirim,
+                // karena belum bisa dipakai masuk.
                 if (t.whatsapp.isNotEmpty && !t.belumBayar) ...[
                   TintedButton(
-                    label: 'Kirim E-Tiket ke WhatsApp',
-                    icon: CupertinoIcons.paperplane,
-                    onPressed: () =>
-                        kirimWhatsApp(context, t.whatsapp, _waMessage(t)),
+                    label: _membuatGambar
+                        ? 'Membuat gambar...'
+                        : 'Kirim E-Tiket ke WhatsApp',
+                    icon: CupertinoIcons.square_arrow_up,
+                    onPressed: _membuatGambar ? null : () => _kirimGambar(t),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Riwayat tiket ini tersimpan di nomor ${t.whatsapp}. Buka Riwayat di Tiket & Booking untuk melihatnya lagi.',
+                    'E-tiket dikirim sebagai gambar. Pilih WhatsApp di menu bagikan, atau simpan ke galeri. Riwayatnya tersimpan di nomor ${t.whatsapp}.',
                     textAlign: TextAlign.center,
                     style: AppText.footnote,
                   ),

@@ -142,10 +142,10 @@ Riwayat akan muncul setelah kamu membeli tiket atau booking dengan nomor WhatsAp
 | Chatbot Tanya Sira | `features/chat/view/floating_chat.dart`, `features/chat/viewmodel/chat_controller.dart` | Gelembung kaca mengambang di Beranda, bisa digeser; diketuk membesar jadi panel chat. Pertanyaan cepat dari `GET /chat/quick-questions`; pesan dikirim ke `POST /chat` dan dijawab AI (angka resmi dari data pengelola) atau FAQ. Bila AI tidak bisa menjawab atau jatahnya habis, pertanyaan diteruskan ke pengelola; balasannya diambil berkala dari `GET /chat/answers` dan muncul di chat dengan label Dijawab pengelola, plus titik di gelembung chat |
 | Tiket & Booking | `features/tickets/view/tickets_tab.dart`, `features/booking/view/booking_section.dart` | Tiga segmen: Tiket Masuk (beli tiket), Sewa & Wahana (jam dari `GET /booking-slots` dan daftar wahana dari `GET /rides`, dengan cadangan `assets/data/wahana.json` bila server mati, total dan Lanjut Booking mengambang), Riwayat (tiket dan invoice per nomor WhatsApp) |
 | Beli Tiket Masuk | `features/tickets/view/ticket_form_screen.dart` | Jumlah pengunjung, jam datang, parkir, nama, WhatsApp (divalidasi), bayar QRIS (sheet) atau tunai |
-| E-Tiket (hasil input) | `features/tickets/view/eticket_screen.dart` | QR tiket, status yang diperbarui dari server tiap beberapa detik, detail, kirim e-tiket ke WhatsApp |
+| E-Tiket (hasil input) | `features/tickets/view/eticket_screen.dart` | QR tiket, status yang diperbarui dari server tiap beberapa detik, detail, kirim e-tiket ke WhatsApp sebagai gambar struk (`widgets/struk.dart`) |
 | Ringkasan Booking | `features/booking/view/checkout_screen.dart` | Ringkasan booking, nama, WhatsApp, pembayaran QRIS |
 | Bayar Booking QRIS | `features/booking/view/payment_screen.dart` | QR pembayaran dari backend, total, batas waktu 15 menit, cara bayar, tombol Saya Sudah Bayar (mode simulasi backend) |
-| Booking Berhasil & Invoice | `features/booking/view/invoice_screen.dart` | QR kode booking, rincian yang sudah dibayar, kirim invoice ke WhatsApp |
+| Booking Berhasil & Invoice | `features/booking/view/invoice_screen.dart` | QR kode booking, rincian yang sudah dibayar, kirim invoice ke WhatsApp sebagai gambar struk (`widgets/struk.dart`) |
 | Galeri | `features/gallery/view/gallery_tab.dart` | Foto dari `GET /gallery` (kiriman pengunjung yang disetujui admin): foto utama besar lalu grid 2 kolom, ketuk untuk melihat layar penuh dan zoom |
 | Ulasan & Rating | `features/reviews/view/reviews_screen.dart` | Rata-rata bintang dari server, tulis ulasan (pilih bintang + validasi), ulasan terbaru |
 | AI Photo Studio | `features/ai_photo/view/ai_photo_screen.dart`, `utils/photo_upload.dart` | Pilih foto dari galeri atau kamera, unggah ke `POST /ai-photo`, lalu tampilkan foto asli dan hasil perbaikan dari server berdampingan. Hasil bisa disimpan, dibagikan, atau dikirim ke Galeri Komunitas (menunggu persetujuan admin) |
@@ -172,7 +172,7 @@ memanggil `ApiClient` langsung, jadi sumber data bisa diganti (mis. cache) cukup
 Folder lain: `widgets/` (komponen yang dipakai ulang: kaca Liquid Glass, tab bar dan bar mengambang, kartu konten, list inset grouped,
 header tab, logo bergerak, stepper), `theme/` (warna dan font),
 `utils/` (rute, format Rupiah dan nomor WhatsApp, validasi, unggah foto, pembuka tautan). Package: `google_fonts` (Fraunces, Inter), `cupertino_icons` (ikon gaya SF Symbols), `intl` (format Rupiah dan tanggal Indonesia), `qr_flutter` (kode QR),
-`shared_preferences` (menyimpan nomor WhatsApp terakhir, tanda onboarding, dan pengaturan pengingat), `image_picker` + `http` (AI Photo), `share_plus` (bagikan hasil foto), dan `url_launcher` (membuka Google Maps dan WhatsApp).
+`shared_preferences` (menyimpan nomor WhatsApp terakhir, tanda onboarding, dan pengaturan pengingat), `image_picker` + `http` (AI Photo), `share_plus` (bagikan hasil foto dan struk gambar e-tiket/invoice), dan `url_launcher` (membuka Google Maps dan WhatsApp).
 Responsif: isi halaman bisa digulir, lebar maksimal 480 px di tengah untuk tablet/web, ukuran mengikuti layar lewat
 `Expanded`, `Wrap`, `LayoutBuilder`, dan `SafeArea`, jadi tidak ada overflow saat layar kecil atau landscape.
 
@@ -444,7 +444,7 @@ diambil dari backend. Yang belum dipakai di produksi hanya hal-hal berikut.
 | Fitur | Sekarang | Kalau dilanjutkan |
 |---|---|---|
 | Pembayaran QRIS | Backend punya dua mode: `simulation` (tombol "Saya Sudah Bayar") dan Midtrans. Demo memakai mode simulasi | Aktifkan Midtrans production beserta webhook pembayaran |
-| E-tiket & invoice WhatsApp | Dibuka lewat tautan `wa.me` dari aplikasi, jadi pengunjung sendiri yang menekan kirim | Kirim otomatis lewat WhatsApp Business API dari nomor resmi |
+| E-tiket & invoice WhatsApp | Aplikasi membuat struk gambar (PNG) lalu membuka menu bagikan, jadi pengunjung sendiri yang memilih WhatsApp dan menekan kirim | Kirim otomatis lewat WhatsApp Business API dari nomor resmi |
 | Check-in | Petugas mengetik atau menempel kode tiket di `/admin/tiket` | Pindai QR dengan kamera (aplikasi petugas atau browser) |
 | Riwayat per WhatsApp | Server mengembalikan tiket dan booking untuk nomor yang diketik, tanpa verifikasi | Kirim OTP ke nomor itu sebelum riwayat dibuka |
 | AI Photo Studio | Perbaikan warna dan ketajaman di server memakai analisis sebaran warna, bukan model jaringan saraf | Model AI untuk hasil yang lebih halus |

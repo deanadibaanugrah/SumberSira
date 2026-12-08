@@ -3,10 +3,47 @@ import { useEffect, useRef, useState, type FormEvent, type RefObject } from "rea
 
 import ProgressBar from "@/components/charts/ProgressBar";
 import { Card, CardTitle, PrimaryButton } from "@/components/admin/ui";
+import { kodeDariQr } from "@/lib/qr-tiket";
 import type { useTiket } from "@/viewmodels/tiket-viewmodel";
 
 // Warna batang kapasitas sesuai status keramaian.
 const BAR: Record<string, string> = { Sepi: "bg-leaf", Sedang: "bg-leaf/30", Ramai: "bg-coral" };
+
+// Jeda antar percobaan baca frame kamera (ms): cukup cepat untuk terasa instan, ringan untuk laptop.
+const JEDA_SCAN = 150;
+
+type DetektorBawaan = {
+  new (o: { formats: string[] }): { detect: (s: ImageBitmapSource) => Promise<Array<{ rawValue: string }>> };
+  getSupportedFormats?: () => Promise<string[]>;
+};
+type PembacaQr = (video: HTMLVideoElement) => Promise<string | null>;
+
+// Pilih pembaca QR. BarcodeDetector bawaan hanya ada di sebagian browser (Chrome Android/macOS/ChromeOS),
+// jadi Chrome/Edge di Windows, Firefox, dan Safari desktop memakai jsQR yang dimuat saat dibutuhkan.
+async function siapkanPembaca(): Promise<PembacaQr> {
+  const BD = (window as unknown as { BarcodeDetector?: DetektorBawaan }).BarcodeDetector;
+  if (BD) {
+    try {
+      const format = await BD.getSupportedFormats?.();
+      if (!format || format.includes("qr_code")) {
+        const detector = new BD({ formats: ["qr_code"] });
+        return async (video) => (await detector.detect(video))[0]?.rawValue ?? null;
+      }
+    } catch { /* lanjut ke jsQR */ }
+  }
+  const { buatPembacaVideo } = await import("@/lib/pembaca-qr");
+  const baca = buatPembacaVideo();
+  return async (video) => baca(video);
+}
+
+// Pesan galat kamera yang bisa ditindaklanjuti petugas loket.
+function pesanGalatKamera(e: unknown): string {
+  const nama = e instanceof DOMException ? e.name : "";
+  if (nama === "NotAllowedError" || nama === "SecurityError") return "Izin kamera ditolak. Klik ikon kamera di address bar, pilih Izinkan, lalu coba lagi.";
+  if (nama === "NotFoundError" || nama === "OverconstrainedError") return "Kamera tidak ditemukan di perangkat ini. Ketik kode tiket secara manual.";
+  if (nama === "NotReadableError") return "Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu lalu coba lagi.";
+  return "Gagal membuka kamera. Pastikan izin kamera diberikan, atau ketik kode tiket secara manual.";
+}
 
 type ScanTiketProps = {
   tiket: ReturnType<typeof useTiket>;
@@ -32,12 +69,12 @@ export default function ScanTiket({ tiket, kode, onKode, onScan, onScanCode, inp
   const [kameraError, setKameraError] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const rafRef = useRef<number | null>(null);
+  const jedaRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastCodeRef = useRef("");
 
   const stopKamera = () => {
-    if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
-    rafRef.current = null;
+    if (jedaRef.current != null) clearTimeout(jedaRef.current);
+    jedaRef.current = null;
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
@@ -52,9 +89,11 @@ export default function ScanTiket({ tiket, kode, onKode, onScan, onScanCode, inp
       setKameraError("Browser ini tidak mendukung akses kamera.");
       return;
     }
-    const BD = (window as unknown as { BarcodeDetector?: new (o: { formats: string[] }) => { detect: (s: ImageBitmapSource) => Promise<Array<{ rawValue: string }>> } }).BarcodeDetector;
-    if (!BD) {
-      setKameraError("Browser ini belum mendukung scan QR kamera. Gunakan Chrome/Edge terbaru, atau ketik kode manual.");
+    let baca: PembacaQr;
+    try {
+      baca = await siapkanPembaca();
+    } catch {
+      setKameraError("Pembaca QR gagal dimuat. Periksa koneksi internet, atau ketik kode tiket secara manual.");
       return;
     }
     try {
@@ -67,37 +106,27 @@ export default function ScanTiket({ tiket, kode, onKode, onScan, onScanCode, inp
       if (!video) throw new Error("Video tidak siap.");
       video.srcObject = stream;
       await video.play();
-      const detector = new BD({ formats: ["qr_code"] });
       const scanLoop = async () => {
         if (!streamRef.current || !videoRef.current) return;
         try {
           if (videoRef.current.readyState >= 2) {
-            const codes = await detector.detect(videoRef.current);
-            const raw = codes[0]?.rawValue?.trim();
-            if (raw) {
-              // Ambil kode tiket dari QR; dukung URL atau teks biasa.
-              let code = raw;
-              try {
-                const u = new URL(raw);
-                code = u.searchParams.get("code") || u.searchParams.get("ticket") || u.pathname.split("/").filter(Boolean).pop() || raw;
-              } catch { /* bukan URL */ }
-              code = code.trim().toUpperCase();
-              if (code && code !== lastCodeRef.current) {
-                lastCodeRef.current = code;
-                stopKamera();
-                onScanCode(code);
-                setTimeout(() => { lastCodeRef.current = ""; }, 2000);
-                return;
-              }
+            const raw = await baca(videoRef.current);
+            const code = raw ? kodeDariQr(raw) : "";
+            if (code && code !== lastCodeRef.current) {
+              lastCodeRef.current = code;
+              stopKamera();
+              onScanCode(code);
+              setTimeout(() => { lastCodeRef.current = ""; }, 2000);
+              return;
             }
           }
         } catch { /* frame gagal dibaca, coba lagi */ }
-        rafRef.current = requestAnimationFrame(scanLoop);
+        if (streamRef.current) jedaRef.current = setTimeout(scanLoop, JEDA_SCAN);
       };
-      rafRef.current = requestAnimationFrame(scanLoop);
+      jedaRef.current = setTimeout(scanLoop, JEDA_SCAN);
     } catch (e) {
       stopKamera();
-      setKameraError(e instanceof Error ? e.message : "Gagal membuka kamera. Pastikan izin kamera diberikan.");
+      setKameraError(pesanGalatKamera(e));
     }
   };
 
@@ -139,6 +168,7 @@ export default function ScanTiket({ tiket, kode, onKode, onScan, onScanCode, inp
             </button>
           </div>
           <p className="mt-3 text-center text-sm text-white/80">Arahkan QR e-tiket ke kotak. Kode akan terdeteksi otomatis.</p>
+          <p className="mt-1 text-center text-xs text-white/60">Kalau sulit terbaca, naikkan kecerahan layar HP dan dekatkan sedikit.</p>
         </div>
       )}
 

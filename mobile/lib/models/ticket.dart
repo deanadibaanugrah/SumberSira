@@ -137,6 +137,14 @@ class Ticket {
   final String? expiresAt;
 
   int get people => adults + kids;
+
+  // QRIS yang belum lunas: tiket sudah tercatat di server, tapi belum boleh dipakai masuk
+  // (check-in ditolak backend dengan NOT_PAID). Tunai yang belum lunas tetap dianggap tiket
+  // karena dibayar di loket saat datang.
+  bool get belumBayar =>
+      payment == PaymentMethod.qris && paymentStatus != PaymentStatus.paid;
+  // Masih bisa dibayar: pembayaran pending, belum kedaluwarsa atau dibatalkan.
+  bool get bisaDibayar => belumBayar && paymentStatus == PaymentStatus.pending;
   // Null berarti server tidak mengirim total; layar menampilkan "—", bukan harga karangan.
   int? get total => amount;
 

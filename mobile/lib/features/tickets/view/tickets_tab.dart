@@ -432,7 +432,7 @@ class _TicketsTabState extends State<TicketsTab> {
     trailing: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        TicketStatusChip(t.status),
+        TiketChip(t),
         const SizedBox(width: 6),
         const Icon(
           CupertinoIcons.chevron_forward,

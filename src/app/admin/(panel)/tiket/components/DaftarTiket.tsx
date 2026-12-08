@@ -2,7 +2,7 @@ import { Banknote, LogIn, LogOut } from "lucide-react";
 
 import { Card, CardTitle, FilterPills, StatusPill } from "@/components/admin/ui";
 import { rupiah } from "@/lib/format";
-import { PARKIR_LABEL, checkIn, checkOut, jumlahOrang, konfirmasiTunai, type useTiket } from "@/viewmodels/tiket-viewmodel";
+import { PARKIR_LABEL, belumBayar, checkIn, checkOut, jumlahOrang, konfirmasiTunai, labelBelumBayar, type useTiket } from "@/viewmodels/tiket-viewmodel";
 import type { Ticket } from "@/models/ticket";
 import PagerLokal, { useHalaman } from "@/components/admin/PagerLokal";
 
@@ -23,11 +23,19 @@ type DaftarTiketProps = {
 // Tabel semua tiket hari ini dengan filter, pencarian, dan tombol Check-in / Keluar per baris.
 export default function DaftarTiket({ tiket, visible, filter, onFilter, query, onQuery, onHasil }: DaftarTiketProps) {
   const hal = useHalaman(visible);
+  // Status yang tampil: QRIS yang belum lunas ditandai, bukan "Belum masuk" seolah siap check-in.
+  const statusTampil = (t: Ticket) => (belumBayar(t) ? labelBelumBayar(t) : t.status);
+  // Nilai penjualan hanya dari tiket yang sudah lunas.
+  const nilaiLunas = tiket.tickets.filter((t) => t.paymentStatus === "paid").reduce((sum, t) => sum + t.total, 0);
+  const menungguBayar = tiket.tickets.filter((t) => belumBayar(t) && t.paymentStatus === "pending").length;
   // Tombol aksi yang sama dipakai di tabel (layar lebar) dan kartu (HP).
   const aksi = (t: Ticket) => (
     <>
       {/* Tiket tunai yang belum lunas: konfirmasi pembayaran dulu (check-in ditolak backend selama belum lunas) */}
-      {t.payment === "cash" && t.paymentStatus === "pending" ? (
+      {belumBayar(t) ? (
+        /* QRIS belum lunas: tidak ada tombol, check-in juga ditolak backend (NOT_PAID) */
+        <span className="text-xs text-abu">{t.paymentStatus === "pending" ? "Menunggu bayar QRIS" : "QRIS tidak selesai"}</span>
+      ) : t.payment === "cash" && t.paymentStatus === "pending" ? (
         <button type="button" onClick={async () => onHasil(await konfirmasiTunai(t.code))}
                 className="inline-flex h-8 items-center gap-1.5 rounded-full bg-forest px-3 text-xs font-semibold text-white hover:brightness-125">
           <Banknote size={14} /> Konfirmasi Tunai
@@ -75,7 +83,7 @@ export default function DaftarTiket({ tiket, visible, filter, onFilter, query, o
                   <span className="ml-2 rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-forest">{t.fromApp ? "dari aplikasi" : "loket"}</span>
                 </p>
               </div>
-              <StatusPill status={t.status} />
+              <StatusPill status={statusTampil(t)} />
             </div>
             <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
               <div><dt className="inline text-abu">Orang: </dt><dd className="inline text-ink">{jumlahOrang(t)}{t.kids > 0 && <span className="text-abu"> ({t.kids} balita)</span>}</dd></div>
@@ -115,7 +123,7 @@ export default function DaftarTiket({ tiket, visible, filter, onFilter, query, o
                 <td>{PARKIR_LABEL[t.parking]}</td>
                 <td className="font-mono">{t.boughtAt}</td>
                 <td className="font-mono">{t.checkInAt ?? "-"}</td>
-                <td><StatusPill status={t.status} /></td>
+                <td><StatusPill status={statusTampil(t)} /></td>
                 <td className="pr-3 text-right">{aksi(t)}</td>
               </tr>
             ))}
@@ -127,7 +135,8 @@ export default function DaftarTiket({ tiket, visible, filter, onFilter, query, o
       </div>
       <PagerLokal page={hal.page} pages={hal.pages} total={hal.total} perHalaman={hal.perHalaman} onPage={hal.setPage} />
       <p className="px-2 pb-2 pt-3 text-xs text-abu">
-        Total {tiket.sold} tiket · nilai penjualan {rupiah(tiket.tickets.reduce((sum, t) => sum + t.total, 0))}
+        Total {tiket.sold} tiket · nilai penjualan lunas {rupiah(nilaiLunas)}
+        {menungguBayar > 0 && ` · ${menungguBayar} tiket QRIS menunggu bayar`}
       </p>
     </Card>
   );

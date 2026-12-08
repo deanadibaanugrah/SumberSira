@@ -399,3 +399,21 @@ class TicketStatusChip extends StatelessWidget {
     ),
   };
 }
+
+// Chip status satu tiket: QRIS yang belum lunas tampil "Belum dibayar" (atau "Tidak berlaku" bila
+// pembayarannya kedaluwarsa/batal), supaya tidak terlihat seperti tiket siap masuk.
+class TiketChip extends StatelessWidget {
+  const TiketChip(this.ticket, {super.key});
+
+  final Ticket ticket;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!ticket.belumBayar) return TicketStatusChip(ticket.status);
+    return StatusChip(
+      label: ticket.bisaDibayar ? 'Belum dibayar' : 'Tidak berlaku',
+      dot: AppColors.coral,
+      muted: !ticket.bisaDibayar,
+    );
+  }
+}

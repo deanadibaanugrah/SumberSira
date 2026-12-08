@@ -45,6 +45,12 @@ export function statusKeramaian(percent: number) {
 // Jumlah orang dalam satu tiket (dewasa + balita).
 export const jumlahOrang = (t: { adults: number; kids: number }) => t.adults + t.kids;
 
+// Tiket QRIS yang belum lunas: tercatat saat pengunjung membuka layar bayar, tapi belum dibayar.
+// Belum dihitung terjual dan belum boleh check-in. Tunai yang belum lunas tetap tiket (bayar di loket).
+export const belumBayar = (t: { payment: string; paymentStatus: string }) => t.payment === "qris" && t.paymentStatus !== "paid";
+// Label tiket QRIS yang belum lunas: masih bisa dibayar, atau sudah kedaluwarsa/batal.
+export const labelBelumBayar = (t: { paymentStatus: string }) => (t.paymentStatus === "pending" ? "Belum dibayar" : "Tidak berlaku");
+
 const jamFormat = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Jakarta" });
 // Jam dengan format 10.42 (WIB) dari waktu ISO atau milidetik.
 export const jam = (v: string | number | Date) => jamFormat.format(new Date(v)).replace(":", ".");
@@ -70,7 +76,9 @@ function fromApi(t: ApiTicket): Ticket {
 // Menghitung orang di dalam, persen kapasitas, yang belum datang, yang sudah keluar, dan daftar check-in terbaru.
 // Kapasitas boleh null (belum ada data dari server) -> persen dan label juga null, bukan angka default.
 export function ringkasan(tickets: Ticket[], capacity: number | null) {
-  const sum = (status: Ticket["status"]) => tickets.filter((t) => t.status === status).reduce((n, t) => n + jumlahOrang(t), 0);
+  // QRIS yang belum lunas tidak dihitung terjual atau "belum datang".
+  const sah = tickets.filter((t) => !belumBayar(t));
+  const sum = (status: Ticket["status"]) => sah.filter((t) => t.status === status).reduce((n, t) => n + jumlahOrang(t), 0);
   const inside = sum("Di dalam");
   const percent = capacity ? Math.min(100, Math.round((inside / capacity) * 100)) : null;
   const recent = tickets
@@ -78,7 +86,7 @@ export function ringkasan(tickets: Ticket[], capacity: number | null) {
     .sort((a, b) => Math.max(b.checkInMs ?? 0, b.checkOutMs ?? 0) - Math.max(a.checkInMs ?? 0, a.checkOutMs ?? 0));
   // Perubahan terakhir (masuk atau keluar) untuk keterangan "terakhir berubah pukul ...".
   const lastMs = recent.length ? Math.max(recent[0].checkInMs ?? 0, recent[0].checkOutMs ?? 0) : 0;
-  return { inside, percent, capacity, label: percent == null ? null : statusKeramaian(percent), waiting: sum("Belum masuk"), out: sum("Keluar"), sold: tickets.length, recent, updatedAt: lastMs ? jam(lastMs) : null };
+  return { inside, percent, capacity, label: percent == null ? null : statusKeramaian(percent), waiting: sum("Belum masuk"), out: sum("Keluar"), sold: sah.length, recent, updatedAt: lastMs ? jam(lastMs) : null };
 }
 
 const store = createPollStore<Ticket[]>(async () => {
@@ -141,6 +149,14 @@ export async function checkIn(raw: unknown): Promise<Hasil> {
   if (t) {
     if (t.status === "Di dalam") return { ok: false, message: `${code} sudah dipakai masuk pukul ${t.checkInAt}.` };
     if (t.status === "Keluar") return { ok: false, message: `${code} sudah dipakai, pengunjung keluar pukul ${t.checkOutAt}.` };
+    if (belumBayar(t)) {
+      return {
+        ok: false,
+        message: t.paymentStatus === "pending"
+          ? `${code} belum dibayar lewat QRIS. Pengunjung perlu menyelesaikan pembayaran di aplikasi dulu.`
+          : `${code} tidak berlaku: pembayaran QRIS-nya tidak selesai.`,
+      };
+    }
     if (t.paymentStatus === "pending") return { ok: false, message: `${code} belum lunas. Tekan Konfirmasi Tunai di daftar tiket bila pengunjung membayar tunai.` };
     // Tampilan langsung berubah (tanpa menunggu server) lalu dicocokkan ulang dengan jawaban server.
     store.patch((all) => all.map((x) => (x.code === code ? { ...x, status: "Di dalam", checkInAt: jam(now), checkInMs: now } : x)));

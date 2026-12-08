@@ -12,7 +12,9 @@ import '../../../utils/launcher.dart';
 import '../../../utils/routes.dart';
 import '../../../widgets/app_background.dart';
 import '../../../widgets/common.dart';
+import '../../../widgets/glass.dart';
 import '../../crowd/view/crowd_widgets.dart';
+import 'qris_sheet.dart';
 
 // Halaman hasil input: e-tiket berisi QR kode tiket (hero), status, dan detail pesanan.
 // Selama halaman terbuka, tiket dibaca ulang dari server tiap 5 detik, jadi begitu petugas memindai
@@ -47,6 +49,18 @@ class _ETicketScreenState extends State<ETicketScreen> {
     _poll?.cancel();
     super.dispose();
   }
+
+  // QRIS yang belum lunas: buka lagi sheet pembayaran, lalu baca ulang tiket dari server.
+  Future<void> _lanjutBayar(Ticket t) async {
+    await showGlassSheet<bool>(context, builder: (_) => QrisSheet(ticket: t));
+    if (!mounted) return;
+    AppState.instance.refreshTicket(code);
+  }
+
+  // Pesan di bawah QR untuk QRIS yang belum lunas.
+  static String _pesanBelumBayar(Ticket t) => t.bisaDibayar
+      ? 'Pembayaran belum diterima, jadi tiket ini belum bisa dipakai masuk. Selesaikan pembayaran dulu.'
+      : 'Pembayaran ${t.paymentStatus == PaymentStatus.expired ? 'kedaluwarsa' : 'tidak selesai'}. Tiket ini tidak berlaku, silakan pesan ulang.';
 
   // Pesan di bawah QR sesuai status tiket.
   static const _messages = {
@@ -142,7 +156,7 @@ class _ETicketScreenState extends State<ETicketScreen> {
                                         ),
                                       ),
                                     ),
-                                    TicketStatusChip(t.status),
+                                    TiketChip(t),
                                   ],
                                 ),
                               ),
@@ -155,6 +169,47 @@ class _ETicketScreenState extends State<ETicketScreen> {
                                 ),
                                 child: Column(
                                   children: [
+                                    // QRIS belum lunas: QR masuk tidak ditampilkan supaya tidak
+                                    // dikira tiket sah (petugas juga tidak bisa check-in).
+                                    if (t.belumBayar)
+                                      Container(
+                                        width: 228,
+                                        height: 228,
+                                        padding: const EdgeInsets.all(24),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(
+                                            22,
+                                          ),
+                                          border: Border.all(
+                                            color: AppColors.line,
+                                          ),
+                                        ),
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Icon(
+                                              t.bisaDibayar
+                                                  ? CupertinoIcons.clock
+                                                  : CupertinoIcons.xmark_circle,
+                                              size: 40,
+                                              color: t.bisaDibayar
+                                                  ? AppColors.abu
+                                                  : AppColors.coral,
+                                            ),
+                                            const SizedBox(height: 12),
+                                            Text(
+                                              t.bisaDibayar
+                                                  ? 'QR masuk muncul setelah pembayaran lunas'
+                                                  : 'Pembayaran tidak selesai',
+                                              textAlign: TextAlign.center,
+                                              style: AppText.subheadline,
+                                            ),
+                                          ],
+                                        ),
+                                      )
+                                    else
                                     Opacity(
                                       opacity: t.status == TicketStatus.waiting
                                           ? 1
@@ -197,7 +252,9 @@ class _ETicketScreenState extends State<ETicketScreen> {
                                     ),
                                     const SizedBox(height: 10),
                                     Text(
-                                      _messages[t.status]!,
+                                      t.belumBayar
+                                          ? _pesanBelumBayar(t)
+                                          : _messages[t.status]!,
                                       textAlign: TextAlign.center,
                                       style: AppText.subheadline.copyWith(
                                         color: AppColors.putih72,
@@ -241,8 +298,16 @@ class _ETicketScreenState extends State<ETicketScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
+                if (t.bisaDibayar) ...[
+                  PrimaryButton(
+                    label: 'Lanjutkan Pembayaran',
+                    onPressed: () => _lanjutBayar(t),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 // Tanpa login: e-tiket dikirim ke WhatsApp pemesan dan riwayatnya dicari lewat nomor itu.
-                if (t.whatsapp.isNotEmpty) ...[
+                // Tiket QRIS yang belum lunas tidak dikirim, karena belum bisa dipakai masuk.
+                if (t.whatsapp.isNotEmpty && !t.belumBayar) ...[
                   TintedButton(
                     label: 'Kirim E-Tiket ke WhatsApp',
                     icon: CupertinoIcons.paperplane,

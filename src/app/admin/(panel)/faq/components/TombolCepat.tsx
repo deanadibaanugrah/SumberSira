@@ -100,10 +100,15 @@ export default function TombolCepat({ tombol, ai, ready }: { tombol: string[]; a
         <div className="text-[13px] leading-snug text-abu">
           {ai === null ? (
             <span>Status chatbot AI belum bisa dibaca dari server.</span>
+          ) : ai.enabled && (ai.pausedSeconds ?? 0) > 0 ? (
+            <>
+              <span className="block text-sm font-semibold text-ink">Chatbot AI sedang dijeda</span>
+              {ai.pauseReason || "AI sedang tidak bisa dipakai"}. AI dicoba lagi otomatis sekitar {Math.max(1, Math.ceil((ai.pausedSeconds ?? 0) / 60))} menit lagi; sementara itu Tanya Sira menjawab dari FAQ dan pertanyaan lain diteruskan ke pengelola. Jatah hari ini: {ai.usedToday} dari {ai.dailyLimit} jawaban.
+            </>
           ) : ai.enabled ? (
             <>
               <span className="block text-sm font-semibold text-ink">Chatbot AI aktif</span>
-              Angka resmi dijawab AI dari data (harga, wahana, keramaian, dan FAQ di atas); pertanyaan umum seputar Sumber Sira dari pengetahuan AI. Bila jatah habis, pertanyaan diteruskan ke pengelola. Jatah hari ini: {ai.usedToday} dari {ai.dailyLimit} jawaban.
+              Angka resmi dijawab AI dari data (harga, wahana, keramaian, dan FAQ di atas); pertanyaan lain dijawab dari pengetahuan AI dalam bahasa pengunjung. Yang diteruskan ke pengelola hanya pesan yang tidak dimengerti, butuh tindakan pengelola, atau menanyakan aturan yang tidak ada di FAQ. Bila jatah habis, pertanyaan diteruskan ke pengelola. Jatah hari ini: {ai.usedToday} dari {ai.dailyLimit} jawaban.
             </>
           ) : (
             <>

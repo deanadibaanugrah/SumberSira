@@ -158,6 +158,8 @@ class _AiPhotoScreenState extends State<AiPhotoScreen> {
       if (!mounted) return;
       setState(() {
         _adjusting = false;
+        // Slider dikembalikan ke kekuatan foto yang sedang tampil, supaya angka dan foto tetap cocok.
+        _strength = result.strength.toDouble();
         _error = e.message;
       });
     }

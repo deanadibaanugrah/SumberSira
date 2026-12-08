@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -75,6 +76,11 @@ class ApiClient {
   }
 
   static const _timeout = Duration(seconds: 8);
+  // Chat dan slider AI Photo menunggu jawaban AI di server (server menunggu AI paling lama 30 detik),
+  // jadi butuh batas yang lebih longgar daripada permintaan biasa supaya tidak dikira server mati.
+  static const _aiTimeout = Duration(seconds: 40);
+  static const _pesanLama =
+      'Server sedang memproses lebih lama dari biasanya. Coba lagi sebentar.';
   // Unggah foto dan proses AI Photo butuh waktu lebih lama daripada permintaan JSON biasa.
   static const _uploadTimeout = Duration(seconds: 45);
 
@@ -98,6 +104,7 @@ class ApiClient {
       'BAD_RESPONSE' =>
         'Server membalas dengan data yang tidak lengkap. Coba lagi.',
       'OFFLINE' => 'Tidak dapat terhubung ke server.',
+      'TIMEOUT' => _pesanLama,
       _ =>
         status == 429
             ? 'Terlalu banyak percobaan. Coba lagi sebentar.'
@@ -110,6 +117,7 @@ class ApiClient {
     String method,
     String path, {
     Object? body,
+    Duration timeout = _timeout,
   }) async {
     final uri = Uri.parse('$baseUrl$path');
     final http.Response res;
@@ -125,7 +133,10 @@ class ApiClient {
         'PATCH' => http.patch(uri, headers: headers, body: encoded),
         'PUT' => http.put(uri, headers: headers, body: encoded),
         _ => http.get(uri),
-      }.timeout(_timeout);
+      }.timeout(timeout);
+    } on TimeoutException {
+      // Server terjangkau tapi belum selesai menjawab: bukan berarti offline.
+      throw ApiException(_pesanLama, code: 'TIMEOUT');
     } catch (_) {
       throw ApiException('Tidak dapat terhubung ke server.', code: 'OFFLINE');
     }
@@ -187,6 +198,8 @@ class ApiClient {
         );
       res = await http.Response.fromStream(await req.send())
           .timeout(_uploadTimeout);
+    } on TimeoutException {
+      throw ApiException(_pesanLama, code: 'TIMEOUT');
     } catch (_) {
       throw ApiException('Tidak dapat terhubung ke server.', code: 'OFFLINE');
     }
@@ -450,6 +463,7 @@ class ApiClient {
         'POST',
         '/ai-photo/$id/strength',
         body: {'strength': strength},
+        timeout: _aiTimeout,
       ),
     ),
   );
@@ -525,6 +539,7 @@ class ApiClient {
                 },
             ],
         },
+        timeout: _aiTimeout,
       ),
     ),
   );

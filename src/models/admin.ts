@@ -54,7 +54,15 @@ export type AdminGalleryPage = {
 export type AdminFaq = { id: string; keys: string[]; answer: string; sortOrder: number; active: boolean };
 
 // Status chatbot AI dari backend: aktif atau belum (butuh kunci di server), model, dan jatah harian.
-export type AdminAiStatus = { enabled: boolean; model: string; dailyLimit: number; usedToday: number };
+// pausedSeconds dan pauseReason: AI sedang dijeda (kuota gratis habis atau kunci ditolak). Opsional untuk backend lama.
+export type AdminAiStatus = {
+  enabled: boolean;
+  model: string;
+  dailyLimit: number;
+  usedToday: number;
+  pausedSeconds?: number;
+  pauseReason?: string;
+};
 
 // Pertanyaan pengunjung yang tidak cocok dengan FAQ mana pun.
 export type AdminUnanswered = { id: string; question: string; createdAt: string };

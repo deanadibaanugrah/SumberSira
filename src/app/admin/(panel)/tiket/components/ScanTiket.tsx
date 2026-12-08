@@ -39,7 +39,7 @@ async function siapkanPembaca(): Promise<PembacaQr> {
 // Pesan galat kamera yang bisa ditindaklanjuti petugas loket.
 function pesanGalatKamera(e: unknown): string {
   const nama = e instanceof DOMException ? e.name : "";
-  if (nama === "NotAllowedError" || nama === "SecurityError") return "Izin kamera ditolak. Klik ikon kamera di address bar, pilih Izinkan, lalu coba lagi.";
+  if (nama === "NotAllowedError" || nama === "SecurityError") return "Izin kamera ditolak. Klik ikon gembok atau kamera di address bar, pilih Izinkan, lalu coba lagi. Kalau masih ditolak, nyalakan akses kamera di Windows: Settings > Privacy & security > Camera.";
   if (nama === "NotFoundError" || nama === "OverconstrainedError") return "Kamera tidak ditemukan di perangkat ini. Ketik kode tiket secara manual.";
   if (nama === "NotReadableError") return "Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu lalu coba lagi.";
   return "Gagal membuka kamera. Pastikan izin kamera diberikan, atau ketik kode tiket secara manual.";

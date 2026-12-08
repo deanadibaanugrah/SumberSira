@@ -6,8 +6,9 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   // Kirim referrer secukupnya, jangan seluruh URL saat pindah ke situs lain.
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  // Matikan fitur perangkat yang tidak dipakai aplikasi.
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  // Matikan fitur perangkat yang tidak dipakai aplikasi. Kamera hanya boleh dari situs ini sendiri,
+  // karena dipakai tombol Scan Kamera di halaman Tiket untuk membaca QR e-tiket.
+  { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
   // Pisahkan browsing context dari situs lain.
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];

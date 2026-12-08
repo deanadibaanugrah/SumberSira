@@ -11,7 +11,10 @@ export default function RingkasanHariIni() {
   const d = useDashboard();
   const t = useTiket();
   const c = useCrowd();
-  const puncak = (c.data?.forecast ?? []).reduce<{ hour: string; count: number } | null>((a, f) => (!a || f.count > a.count ? f : a), null);
+  // Puncak dari jam yang sudah tercatat (aktual). Prakiraan hanya dipakai bila belum ada jam aktual yang berisi.
+  const forecast = c.data?.forecast ?? [];
+  const terbesar = (list: typeof forecast) => list.reduce<(typeof forecast)[number] | null>((a, f) => (f.count > 0 && (!a || f.count > a.count) ? f : a), null);
+  const puncak = terbesar(forecast.filter((f) => f.kind !== "prakiraan")) ?? terbesar(forecast);
   const kapasitas = c.data?.capacity ?? 0;
   const persenPuncak = puncak && kapasitas ? Math.round((puncak.count / kapasitas) * 100) : null;
   return (
@@ -25,7 +28,7 @@ export default function RingkasanHariIni() {
       </div>
       <ul className="mt-5 space-y-2">
         <Baris icon={TrendingUp}
-               title={puncak ? `Prakiraan puncak ${puncak.hour}.00, ${puncak.count} orang` : "Belum ada pengunjung masuk"}
+               title={puncak ? `${puncak.kind === "prakiraan" ? "Prakiraan puncak" : "Puncak"} ${puncak.hour}.00, ${puncak.count} orang` : "Belum ada pengunjung masuk"}
                sub={puncak ? (persenPuncak == null ? "Belum ada kapasitas dari server" : `${persenPuncak}% dari kapasitas`) : "Grafik naik saat tiket di scan masuk"} />
         <Baris icon={Ticket} title={`${d.data?.ticketsToday ?? t.sold} tiket terjual`}
                sub={`${d.data?.pendingCash ?? 0} pembayaran tunai menunggu konfirmasi`} />

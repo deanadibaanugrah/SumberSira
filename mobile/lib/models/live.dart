@@ -1,7 +1,11 @@
 // Model data "live" dari backend: keramaian dan chat Tanya Sira.
 
+// Satu batang grafik per jam. prakiraan false = jumlah nyata dari tiket yang di scan (jam sudah dimulai),
+// true = perkiraan jam yang belum datang (rata-rata jam yang sama 7 hari terakhir di database).
+typedef CrowdHour = ({String hour, int count, bool prakiraan});
+
 // Live Crowd saat ini, dihitung backend dari tiket yang di scan masuk dan belum keluar.
-// forecast = prakiraan jumlah pengunjung per jam hari ini menurut kebiasaan (dari backend).
+// forecast = jumlah pengunjung per jam hari ini, dihitung backend dari tiket di database.
 class CrowdInfo {
   const CrowdInfo({
     required this.inside,
@@ -23,6 +27,7 @@ class CrowdInfo {
         (
           hour: (f as Map<String, dynamic>)['hour'] as String,
           count: (f['count'] as num?)?.toInt() ?? 0,
+          prakiraan: f['kind'] == 'prakiraan',
         ),
     ],
   );
@@ -33,8 +38,8 @@ class CrowdInfo {
   final int capacity;
   // Waktu terakhir angka ini diperbarui server (ISO UTC).
   final String? updatedAt;
-  // Prakiraan pengunjung per jam, mis. (hour: "08", count: 30).
-  final List<({String hour, int count})> forecast;
+  // Pengunjung per jam, mis. (hour: "08", count: 30, prakiraan: false).
+  final List<CrowdHour> forecast;
 }
 
 // Jawaban POST /chat. matched false = diteruskan ke pengelola (server mencatatnya di Belum Terjawab).

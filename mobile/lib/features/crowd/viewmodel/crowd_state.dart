@@ -34,8 +34,8 @@ class CrowdState extends ChangeNotifier {
   int? get percent => _info?.percent;
   String? get crowdLabel => _info?.label;
 
-  // Prakiraan pengunjung per jam dari server; kosong bila belum pernah terhubung.
-  List<({String hour, int count})> get forecast => _info?.forecast ?? const [];
+  // Pengunjung per jam hari ini dari server (aktual dan prakiraan); kosong bila belum pernah terhubung.
+  List<CrowdHour> get forecast => _info?.forecast ?? const [];
 
   // Label keramaian dari persen kapasitas, aturan yang sama dengan backend: di bawah 40% Sepi,
   // sampai 75% Sedang, di atasnya Ramai. Dipakai untuk warna batang grafik.
@@ -80,14 +80,11 @@ class CrowdState extends ChangeNotifier {
     }
   }
 
-  // Membandingkan isi prakiraan supaya hanya memberi tahu pendengar bila datanya benar-benar berubah.
-  static bool _forecastSama(
-    List<({String hour, int count})> a,
-    List<({String hour, int count})> b,
-  ) {
+  // Membandingkan isi grafik per jam supaya hanya memberi tahu pendengar bila datanya benar-benar berubah.
+  static bool _forecastSama(List<CrowdHour> a, List<CrowdHour> b) {
     if (a.length != b.length) return false;
     for (var i = 0; i < a.length; i++) {
-      if (a[i].hour != b[i].hour || a[i].count != b[i].count) return false;
+      if (a[i] != b[i]) return false;
     }
     return true;
   }

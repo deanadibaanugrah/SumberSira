@@ -48,25 +48,26 @@ export function CrowdWidget({ className = "" }) {
   );
 }
 
-// Widget prakiraan pengunjung hari ini dari server (/crowd → forecast) dengan grafik batang kecil.
+// Widget keramaian per jam hari ini dari server (/crowd → forecast, dihitung dari tiket di database).
+// Angka besar = puncak orang di dalam pada jam yang sudah tercatat. Batang terang = aktual, pudar = prakiraan.
 export function TiketWidget({ className = "" }) {
   const t = useCrowd();
   const data = t.data;
   const forecast = data?.forecast ?? [];
-  const bars = forecast.length ? forecast.map((f) => f.count) : [];
-  const top = Math.max(...bars, 1);
-  const total = forecast.reduce((s, f) => s + f.count, 0);
+  const top = Math.max(...forecast.map((f) => f.count), 1);
+  const aktual = forecast.filter((f) => f.kind !== "prakiraan");
+  const puncak = Math.max(0, ...aktual.map((f) => f.count));
   return (
     <div className={`${glass} ${className}`} style={{ animation: "float-y 7s ease-in-out 1.2s infinite" }}>
-      <p className="flex items-center gap-2 text-xs text-white/75"><Ticket size={14} /> Prakiraan pengunjung hari ini</p>
-      <p className="mt-2 font-display text-[28px] font-semibold leading-none tabular-nums">{t.ready ? total : "-"}<span className="ml-1 font-sans text-sm font-normal text-white/70">orang</span></p>
+      <p className="flex items-center gap-2 text-xs text-white/75"><Ticket size={14} /> Puncak pengunjung hari ini</p>
+      <p className="mt-2 font-display text-[28px] font-semibold leading-none tabular-nums">{t.ready ? puncak : "-"}<span className="ml-1 font-sans text-sm font-normal text-white/70">orang</span></p>
       <div className="mt-3 flex h-10 items-end gap-1.5" aria-hidden="true">
-        {bars.map((h, i) => (
-          <span key={i} className={`flex-1 origin-bottom rounded-[4px] animate-grow-up ${i === bars.length - 1 ? "bg-white" : "bg-white/30"}`}
-                style={{ height: `${Math.round((h / top) * 100)}%`, animationDelay: `${300 + i * 80}ms` }} />
+        {forecast.map((f, i) => (
+          <span key={f.hour} className={`flex-1 origin-bottom rounded-[4px] animate-grow-up ${f.kind === "prakiraan" ? "bg-white/25" : "bg-white"}`}
+                style={{ height: `${Math.max(6, Math.round((f.count / top) * 100))}%`, animationDelay: `${300 + i * 80}ms` }} />
         ))}
       </div>
-      {!t.ready && <p className="mt-3 text-xs text-white/75">Prakiraan belum tersedia. Tunggu backend menyala.</p>}
+      {!t.ready && <p className="mt-3 text-xs text-white/75">Data belum tersedia. Tunggu backend menyala.</p>}
     </div>
   );
 }

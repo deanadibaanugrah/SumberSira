@@ -1,8 +1,9 @@
 // Grafik batang berbentuk pill dengan garis bantu dan label sumbu Y ("Live Crowd Monitor" di dashboard admin).
 // Tiap batang tumbuh dari bawah secara berurutan (syarat dosen: animasi grafik), batang tertinggi diberi label.
 // data: [{ label: "08.00", value: 40 }]  ·  highlight: (item, index) => true untuk batang Hijau Tua (jam ramai).
+// muted: true untuk batang prakiraan (jam yang belum datang), digambar bergaris putus-putus dan lebih pudar.
 // Komponen grafik batang jumlah pengunjung per jam di dashboard admin.
-type Bar = { label: string; value: number };
+type Bar = { label: string; value: number; muted?: boolean };
 type BarChartProps = {
   data: Bar[]; ticks?: number[]; height?: number; highlight?: (item: Bar, index: number) => boolean;
   tooltip?: (item: Bar) => string | number; barClass?: string; highlightClass?: string;
@@ -48,15 +49,15 @@ export default function BarChart({
                     {tooltip(d)}
                   </span>
                 )}
-                <div role="img" aria-label={`${d.label}: ${d.value}`}
-                     className={`w-11 max-w-[70%] origin-bottom rounded-full animate-grow-up ${highlight(d, i) ? highlightClass : barClass}`}
+                <div role="img" aria-label={`${d.label}: ${d.value}${d.muted ? " (prakiraan)" : ""}`}
+                     className={`w-11 max-w-[70%] origin-bottom rounded-full animate-grow-up ${d.muted ? "border-2 border-dashed border-forest/40 bg-transparent" : highlight(d, i) ? highlightClass : barClass}`}
                      style={{ height: pct(d.value), animationDelay: `${i * 90}ms` }} />
               </div>
             ))}
           </div>
         </div>
         <div className="mt-3 grid font-mono text-xs text-abu" style={grid} aria-hidden="true">
-          {data.map((d) => <span key={d.label} className="text-center">{d.label}</span>)}
+          {data.map((d) => <span key={d.label} className={`text-center ${d.muted ? "opacity-60" : ""}`}>{d.label}</span>)}
         </div>
       </div>
     </div>

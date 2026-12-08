@@ -273,7 +273,8 @@ class HomeTab extends StatelessWidget {
     );
   }
 
-  // Grafik batang prakiraan jumlah pengunjung per jam dari server dan saran waktu terbaik berkunjung.
+  // Grafik batang jumlah pengunjung per jam hari ini dari server (dihitung dari tiket di database)
+  // dan saran waktu terbaik berkunjung.
   Widget _recommendation() => AppCard(
     padding: const EdgeInsets.fromLTRB(14, 16, 16, 14),
     child: Column(

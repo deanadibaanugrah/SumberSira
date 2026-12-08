@@ -19,9 +19,9 @@ const JAM = ["08", "09", "10", "11", "12", "13", "14", "15", "16", "17"];
 const labelHari = (date: string) =>
   new Intl.DateTimeFormat("id-ID", { weekday: "short", timeZone: "Asia/Jakarta" }).format(new Date(`${date}T00:00:00+07:00`));
 
-// Jam (angka) sebuah waktu ISO di zona WIB, mis. "2026-11-15T11:47:34Z" -> 18.
-const jamWIB = (iso: string) =>
-  Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: "Asia/Jakarta" }).format(new Date(iso)));
+// Awal sebuah jam pada tanggal tertentu (WIB) dalam milidetik, mis. ("2026-11-15", "09") -> 09.00 WIB.
+const awalJam = (date: string, jam: string) => Date.parse(`${date}T${jam}:00:00+07:00`);
+const SATU_JAM = 60 * 60 * 1000;
 
 // Tujuh tanggal terakhir (terlama -> terbaru), dihitung murni dari tanggal hari ini WIB.
 function tujuhHari(): string[] {
@@ -58,19 +58,24 @@ async function ambil(): Promise<MingguanData> {
   }));
 
   // Heatmap keramaian: persen kapasitas per jam, dihitung dari rentang check-in sampai check-out.
+  // Aturannya sama dengan grafik per jam di backend: orang terhitung pada jam itu bila masuk sebelum jam berakhir
+  // dan belum keluar saat jam dimulai. Yang belum scan keluar dianggap di dalam sampai jam tutup (17.00),
+  // atau sampai sekarang untuk hari ini, supaya jam yang belum datang tidak ikut terisi.
+  const sekarang = Date.now();
+  const hariIni = tanggalHariIni();
   const pola: MingguanData["pola"] = {
     hours: JAM,
     days: dates.map((date, i) => ({
       date,
       day: labelHari(date),
       values: JAM.map((h) => {
-        const jam = Number(h);
+        const mulai = awalJam(date, h);
+        const batas = date === hariIni ? sekarang : awalJam(date, "17");
         let inside = 0;
         for (const t of tiketLists[i].items) {
           if (!t.checkInAt) continue;
-          const masuk = jamWIB(t.checkInAt);
-          const keluar = t.checkOutAt ? jamWIB(t.checkOutAt) : 18; // masih di dalam: dihitung sampai jam tutup
-          if (masuk <= jam && jam < keluar) inside += t.people || t.adults + t.kids;
+          const masihAda = t.checkOutAt ? Date.parse(t.checkOutAt) > mulai : batas >= mulai;
+          if (Date.parse(t.checkInAt) < mulai + SATU_JAM && masihAda) inside += t.people || t.adults + t.kids;
         }
         return Math.min(100, Math.round((inside / kapasitas) * 100));
       }),

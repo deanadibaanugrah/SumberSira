@@ -127,14 +127,17 @@ class CrowdHero extends StatelessWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: (isOpen ? AppColors.leaf : AppColors.coral)
-                                    .withValues(alpha: .12),
+                                color:
+                                    (isOpen ? AppColors.leaf : AppColors.coral)
+                                        .withValues(alpha: .12),
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(
                                 isOpen ? 'Buka' : 'Tutup',
                                 style: AppText.caption.copyWith(
-                                  color: isOpen ? AppColors.leaf : AppColors.coral,
+                                  color: isOpen
+                                      ? AppColors.leaf
+                                      : AppColors.coral,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -177,18 +180,20 @@ class CrowdHero extends StatelessWidget {
   }
 }
 
-// Grafik batang prakiraan jumlah pengunjung per jam hari ini (Beranda), dari server (GET /crowd,
-// bagian forecast). Sumbu bawah = jam (08 sampai 16), sumbu kiri = jumlah orang (0 sampai kapasitas).
-// Warna batang mengikuti tingkat keramaian; batang jam sekarang disorot Hijau Tua.
-// Bila server belum pernah terhubung, grafik diganti status kosong (tidak memakai data karangan).
+// Grafik batang jumlah pengunjung per jam hari ini (Beranda), dari server (GET /crowd, bagian forecast)
+// yang dihitung dari tiket di database. Sumbu bawah = jam (08 sampai 16), sumbu kiri = jumlah orang
+// (0 sampai kapasitas). Jam yang sudah dimulai = angka nyata dari scan tiket, warnanya mengikuti tingkat
+// keramaian dan batang jam sekarang disorot Hijau Tua. Jam yang belum datang = prakiraan (rata-rata
+// 7 hari terakhir), digambar pudar dengan garis tepi. Bila server belum pernah terhubung, grafik diganti
+// status kosong (tidak memakai data karangan).
 class HourlyCrowdChart extends StatelessWidget {
   const HourlyCrowdChart({super.key, this.height = 200});
 
   final double height;
 
-  // Data yang digambar: prakiraan per jam dari server; kosong bila belum pernah terhubung.
-  static List<(String, int)> data(CrowdState s) => [
-    for (final e in s.forecast) (e.hour, e.count),
+  // Data yang digambar: (jam, jumlah orang, prakiraan) dari server; kosong bila belum pernah terhubung.
+  static List<(String, int, bool)> data(CrowdState s) => [
+    for (final e in s.forecast) (e.hour, e.count, e.prakiraan),
   ];
 
   @override
@@ -216,7 +221,7 @@ class HourlyCrowdChart extends StatelessWidget {
         return Semantics(
           label: peak.$2 == 0
               ? 'Grafik pengunjung per jam hari ini, belum ada pengunjung masuk'
-              : 'Grafik pengunjung per jam hari ini, paling ramai pukul ${peak.$1}.00 sebanyak ${peak.$2} orang',
+              : 'Grafik pengunjung per jam hari ini, paling ramai pukul ${peak.$1}.00 sebanyak ${peak.$2} orang${peak.$3 ? ' (prakiraan)' : ''}',
           // [P3 CustomPaint] Menggambar grafik sendiri dengan Canvas lewat CustomPainter.
           child: TweenAnimationBuilder<double>(
             tween: Tween(begin: 0, end: 1),
@@ -254,7 +259,7 @@ class _HourlyChartPainter extends CustomPainter {
   // 0 sampai 1: batang tumbuh pelan saat grafik pertama tampil.
   final double progress;
   final int nowHour;
-  final List<(String, int)> bars;
+  final List<(String, int, bool)> bars;
   // Kapasitas dari server (pembagi skala batang dan garis bantu).
   final int capacity;
 
@@ -316,16 +321,28 @@ class _HourlyChartPainter extends CustomPainter {
       final h = chartH * data[i].$2 / capacity * progress;
       final rect = Rect.fromLTWH(cx(i) - barW / 2, _top + chartH - h, barW, h);
       final isNow = i == nowIndex;
-      canvas.drawRRect(
-        RRect.fromRectAndCorners(
-          rect,
-          topLeft: Radius.circular(barW / 2),
-          topRight: Radius.circular(barW / 2),
-          bottomLeft: const Radius.circular(3),
-          bottomRight: const Radius.circular(3),
-        ),
-        Paint()..color = isNow ? AppColors.forest : crowdBarColor(label),
+      final prakiraan = data[i].$3;
+      final bentuk = RRect.fromRectAndCorners(
+        rect,
+        topLeft: Radius.circular(barW / 2),
+        topRight: Radius.circular(barW / 2),
+        bottomLeft: const Radius.circular(3),
+        bottomRight: const Radius.circular(3),
       );
+      final warna = isNow ? AppColors.forest : crowdBarColor(label);
+      if (prakiraan) {
+        // Jam yang belum datang: isi pudar dan garis tepi tipis supaya beda dengan angka nyata.
+        canvas.drawRRect(bentuk, Paint()..color = warna.withValues(alpha: .25));
+        canvas.drawRRect(
+          bentuk.deflate(.75),
+          Paint()
+            ..color = warna.withValues(alpha: .7)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5,
+        );
+      } else {
+        canvas.drawRRect(bentuk, Paint()..color = warna);
+      }
       if (isNow) {
         _text(
           canvas,
@@ -353,25 +370,48 @@ class _HourlyChartPainter extends CustomPainter {
       old.capacity != capacity;
 }
 
-// Keterangan warna grafik: Sepi, Sedang, Ramai.
+// Keterangan warna grafik: Sepi, Sedang, Ramai, dan Prakiraan (muncul bila ada jam yang belum datang).
 class CrowdLegend extends StatelessWidget {
   const CrowdLegend({super.key});
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: 16,
-    runSpacing: 6,
-    children: [
-      for (final label in const ['Sepi', 'Sedang', 'Ramai'])
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            StatusDot(crowdBarColor(label), size: 10),
-            const SizedBox(width: 6),
-            Text(label, style: AppText.footnote),
-          ],
-        ),
-    ],
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: CrowdState.instance,
+    builder: (context, _) => Wrap(
+      spacing: 16,
+      runSpacing: 6,
+      children: [
+        for (final label in const ['Sepi', 'Sedang', 'Ramai'])
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              StatusDot(crowdBarColor(label), size: 10),
+              const SizedBox(width: 6),
+              Text(label, style: AppText.footnote),
+            ],
+          ),
+        if (CrowdState.instance.forecast.any((f) => f.prakiraan))
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: AppColors.leaf.withValues(alpha: .25),
+                  border: Border.all(
+                    color: AppColors.leaf.withValues(alpha: .7),
+                    width: 1.5,
+                  ),
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text('Prakiraan', style: AppText.footnote),
+            ],
+          ),
+      ],
+    ),
   );
 }
 

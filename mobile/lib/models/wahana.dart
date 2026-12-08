@@ -1,6 +1,3 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-
 // Satu alat sewa atau wahana dari backend (GET /rides).
 class Wahana {
   const Wahana({
@@ -9,6 +6,7 @@ class Wahana {
     required this.category,
     required this.price,
     this.unit = '',
+    this.ikon = '',
   });
 
   // Membuat objek dari satu item JSON.
@@ -18,6 +16,7 @@ class Wahana {
     category: json['category'] as String,
     price: json['price'] as int,
     unit: (json['unit'] as String?) ?? '',
+    ikon: (json['icon'] as String?) ?? '',
   );
 
   final String id;
@@ -25,22 +24,12 @@ class Wahana {
   final String category;
   final int price;
   final String unit;
+  // Kunci ikon pilihan admin (mis. "sepeda", "flyingfox"); digambar oleh RideIcon.
+  final String ikon;
 
   // Nama untuk layar booking, mis. "ATV (15 menit)" atau "Kereta Sawah (per kepala)".
   String get label {
     if (unit.isEmpty) return name;
     return unit.contains('menit') ? '$name ($unit)' : '$name (per $unit)';
   }
-
-  // Ikon garis yang sesuai dengan nama item (gaya SF Symbols bila ada padanannya).
-  IconData get icon => switch (id) {
-    'ban-kecil' || 'ban-besar' => CupertinoIcons.smallcircle_circle,
-    'loker' => CupertinoIcons.lock,
-    'kereta-sawah' => CupertinoIcons.tram_fill,
-    'bebek-gayung' => Icons.rowing_outlined,
-    'atv' => Icons.two_wheeler_outlined,
-    'flying-fox' => Icons.paragliding_outlined,
-    'komedi-putar' => Icons.attractions_outlined,
-    _ => CupertinoIcons.ticket,
-  };
 }

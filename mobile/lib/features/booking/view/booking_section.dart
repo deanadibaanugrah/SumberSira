@@ -113,7 +113,7 @@ class BookingSection extends StatelessWidget {
   Widget _itemRow(Wahana w) {
     final qty = controller.qty[w.id] ?? 0;
     return ListRow(
-      leading: RideIcon(id: w.id, fallback: w.icon),
+      leading: RideIcon(ikon: w.ikon, id: w.id, nama: w.name),
       title: w.label,
       subtitle: rupiah(w.price),
       subtitleStyle: AppText.number(

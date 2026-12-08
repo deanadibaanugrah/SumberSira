@@ -209,12 +209,12 @@ export function Avatar({ name, size = 32, solid = false, className = "" }: { nam
 }
 
 // Jendela dialog sederhana untuk form Tambah/Edit.
-export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function Modal({ title, onClose, children, lebar = "md" }: { title: string; onClose: () => void; children: ReactNode; lebar?: "md" | "lg" }) {
   // Klik di latar gelap menutup dialog, klik di dalam kotak putih tidak (stopPropagation).
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4" role="dialog" aria-modal="true" aria-label={title}
          onClick={onClose}>
-      <div className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl bg-white p-6 shadow-xl animate-fade-up" onClick={(e) => e.stopPropagation()}>
+      <div className={`max-h-[calc(100dvh-2rem)] w-full ${lebar === "lg" ? "max-w-lg" : "max-w-md"} overflow-y-auto rounded-3xl bg-white p-6 shadow-xl animate-fade-up`} onClick={(e) => e.stopPropagation()}>
         <h2 className="text-lg font-semibold text-ink">{title}</h2>
         <div className="mt-4">{children}</div>
       </div>

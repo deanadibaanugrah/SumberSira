@@ -11,6 +11,7 @@ import '../../../utils/routes.dart';
 import '../../../widgets/app_background.dart';
 import '../../../widgets/common.dart';
 import '../../../widgets/glass.dart';
+import '../../../widgets/kirim_struk.dart';
 import '../../../widgets/struk.dart';
 
 // Booking Berhasil & Invoice: tampil setelah pembayaran QRIS, berisi tanda berhasil (hero), QR kode booking,
@@ -26,9 +27,6 @@ class InvoiceScreen extends StatefulWidget {
 }
 
 class _InvoiceScreenState extends State<InvoiceScreen> {
-  // True selama gambar invoice dibuat, supaya tombol tidak ditekan dua kali.
-  bool _membuatGambar = false;
-
   @override
   void initState() {
     super.initState();
@@ -61,14 +59,6 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
     pesan:
         'Invoice Sumber Sira ${b.code}, total ${rupiah(b.total)}. Tunjukkan QR di gambar ini di pintu masuk.',
   );
-
-  // Membuat gambar invoice lalu membuka menu bagikan (pilih WhatsApp atau simpan ke galeri).
-  Future<void> _kirimGambar(Booking b) async {
-    if (_membuatGambar) return;
-    setState(() => _membuatGambar = true);
-    await bagikanStruk(context, _struk(b));
-    if (mounted) setState(() => _membuatGambar = false);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -219,23 +209,20 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                 ),
                 const SizedBox(height: 20),
                 // Invoice dikirim sebagai gambar hanya bila sudah lunas, supaya tidak dikira bukti bayar.
-                if (lunas) ...[
-                  TintedButton(
-                    label: _membuatGambar
-                        ? 'Membuat gambar...'
-                        : 'Kirim Invoice ke WhatsApp',
-                    icon: CupertinoIcons.square_arrow_up,
-                    onPressed: _membuatGambar ? null : () => _kirimGambar(b),
+                if (lunas)
+                  KirimStrukWa(
+                    namaDok: 'Invoice',
+                    perintah: 'INVOICE ${b.code}',
+                    nomorPemesan: b.whatsapp,
+                    tersimpan: b.synced,
+                    struk: () => _struk(b),
+                  )
+                else
+                  Text(
+                    'Riwayat invoice tersimpan di nomor ${b.whatsapp}.',
+                    textAlign: TextAlign.center,
+                    style: AppText.footnote,
                   ),
-                  const SizedBox(height: 8),
-                ],
-                Text(
-                  lunas
-                      ? 'Invoice dikirim sebagai gambar. Pilih WhatsApp di menu bagikan, atau simpan ke galeri. Riwayatnya tersimpan di nomor ${b.whatsapp}.'
-                      : 'Riwayat invoice tersimpan di nomor ${b.whatsapp}.',
-                  textAlign: TextAlign.center,
-                  style: AppText.footnote,
-                ),
                 const SizedBox(height: 16),
                 PrimaryButton(
                   label: 'Selesai',

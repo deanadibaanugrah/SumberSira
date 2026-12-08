@@ -12,6 +12,7 @@ import '../../../utils/routes.dart';
 import '../../../widgets/app_background.dart';
 import '../../../widgets/common.dart';
 import '../../../widgets/glass.dart';
+import '../../../widgets/kirim_struk.dart';
 import '../../../widgets/struk.dart';
 import '../../crowd/view/crowd_widgets.dart';
 import 'qris_sheet.dart';
@@ -31,8 +32,6 @@ class ETicketScreen extends StatefulWidget {
 
 class _ETicketScreenState extends State<ETicketScreen> {
   Timer? _poll;
-  // True selama gambar e-tiket dibuat, supaya tombol tidak ditekan dua kali.
-  bool _membuatGambar = false;
 
   String get code => widget.code;
 
@@ -105,14 +104,6 @@ class _ETicketScreenState extends State<ETicketScreen> {
       pesan:
           'E-Tiket Sumber Sira ${t.code}. Tunjukkan QR di gambar ini ke petugas di pintu masuk.',
     );
-  }
-
-  // Membuat gambar e-tiket lalu membuka menu bagikan (pilih WhatsApp atau simpan ke galeri).
-  Future<void> _kirimGambar(Ticket t) async {
-    if (_membuatGambar) return;
-    setState(() => _membuatGambar = true);
-    await bagikanStruk(context, _struk(t));
-    if (mounted) setState(() => _membuatGambar = false);
   }
 
   @override
@@ -345,18 +336,12 @@ class _ETicketScreenState extends State<ETicketScreen> {
                 // dan riwayatnya dicari lewat nomor WhatsApp. Tiket QRIS yang belum lunas tidak dikirim,
                 // karena belum bisa dipakai masuk.
                 if (t.whatsapp.isNotEmpty && !t.belumBayar) ...[
-                  TintedButton(
-                    label: _membuatGambar
-                        ? 'Membuat gambar...'
-                        : 'Kirim E-Tiket ke WhatsApp',
-                    icon: CupertinoIcons.square_arrow_up,
-                    onPressed: _membuatGambar ? null : () => _kirimGambar(t),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'E-tiket dikirim sebagai gambar. Pilih WhatsApp di menu bagikan, atau simpan ke galeri. Riwayatnya tersimpan di nomor ${t.whatsapp}.',
-                    textAlign: TextAlign.center,
-                    style: AppText.footnote,
+                  KirimStrukWa(
+                    namaDok: 'E-Tiket',
+                    perintah: 'TIKET ${t.code}',
+                    nomorPemesan: t.whatsapp,
+                    tersimpan: t.synced,
+                    struk: () => _struk(t),
                   ),
                   const SizedBox(height: 16),
                 ],

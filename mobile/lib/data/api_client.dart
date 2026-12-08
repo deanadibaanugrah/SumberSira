@@ -269,6 +269,31 @@ class ApiClient {
   static Future<CrowdInfo> fetchCrowd() async =>
       CrowdInfo.fromJson(await _getMap('/crowd'));
 
+  // ---------- Bot WhatsApp ----------
+
+  static Future<String?>? _nomorBot;
+
+  // Nomor bot WhatsApp Sumber Sira (GET /whatsapp/info), mis. "15551234567". Null bila bot belum
+  // disetel di server atau server tidak terjangkau. Hanya hasil yang ada yang disimpan, jadi bot yang
+  // baru dinyalakan langsung terpakai saat halaman dibuka lagi.
+  static Future<String?> nomorBotWa() => _nomorBot ??= _ambilNomorBot();
+
+  @visibleForTesting
+  static set nomorBotUntukTes(String? nomor) => _nomorBot = Future.value(nomor);
+
+  static Future<String?> _ambilNomorBot() async {
+    String? nomor;
+    try {
+      final data = await _getMap('/whatsapp/info');
+      final n = data['number'];
+      if (data['enabled'] == true && n is String && n.isNotEmpty) nomor = n;
+    } catch (_) {
+      nomor = null;
+    }
+    if (nomor == null) _nomorBot = null;
+    return nomor;
+  }
+
   // ---------- Tiket masuk ----------
 
   // Beli tiket. Harga dihitung server, jadi hasilnya (kode, total) yang dipakai aplikasi.

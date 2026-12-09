@@ -7,7 +7,7 @@ import { Card } from "@/components/admin/ui";
 export default function AlurJawaban() {
   const langkah = [
     { icon: MessageSquareText, judul: "1. Tombol cepat dan FAQ", isi: "Tombol di aplikasi yang cocok dengan kata kunci FAQ dijawab persis seperti yang kamu tulis, tanpa AI." },
-    { icon: Bot, judul: "2. Pertanyaan bebas dijawab AI", isi: "Angka dan aturan resmi hanya dari data (harga, wahana, jam, keramaian, FAQ). Pertanyaan umum seputar Sumber Sira dijawab dari pengetahuan AI." },
+    { icon: Bot, judul: "2. Pertanyaan bebas dijawab AI", isi: "Angka dan aturan resmi hanya dari data (harga, wahana, jam, keramaian, FAQ). Pertanyaan umum seputar kunjungan ke Sumber Sira dijawab dari pengetahuan AI. Pertanyaan di luar ranah Sumber Sira (misalnya ibu kota negara atau tugas sekolah) ditolak sopan dan tidak masuk ke Belum Terjawab." },
     { icon: UserRound, judul: "3. Tidak bisa dijawab? Diteruskan ke pengelola", isi: "Termasuk saat jatah AI habis. Jawabanmu di Belum Terjawab muncul di chat pengunjung dan menjadi FAQ baru." },
   ];
   return (

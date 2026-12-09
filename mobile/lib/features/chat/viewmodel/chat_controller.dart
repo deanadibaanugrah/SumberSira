@@ -34,7 +34,7 @@ class ChatController extends ChangeNotifier {
       fromBot: true,
       text:
           'Halo! 👋 Selamat datang di Tanya Sira.\n'
-          'Ada yang ingin kamu ketahui seputar Sumber Sira? Yuk, tanyakan apa saja. Aku siap membantu memberikan informasi yang kamu butuhkan!',
+          'Ada yang ingin kamu ketahui seputar Sumber Sira? Tanyakan soal tiket, harga, jam buka, keramaian, wahana, atau cara ke lokasi. Aku siap membantu!',
     ),
   ];
   bool busy = false;

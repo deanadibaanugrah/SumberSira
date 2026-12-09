@@ -196,7 +196,7 @@ Hanya ada **dua** fitur AI. Grafik keramaian di admin **bukan AI**: dihitung dar
 **diatur admin** di halaman Chatbot & FAQ (tambah, kurangi, ubah; 1 sampai 6 tombol). Setiap pesan dikirim ke `POST /chat`:
 tombol cepat dijawab persis seperti FAQ buatan admin (tanpa AI); pertanyaan bebas dijawab AI (Google Gemini tier gratis). Angka dan aturan resmi (harga, parkir, wahana, jam datang,
 keramaian, pembayaran) **hanya dari data resmi** di database, tidak boleh mengarang; pertanyaan umum seputar Sumber Sira (lokasi,
-suasana, tips berkunjung, tempat sekitar) dijawab dari pengetahuan AI. Bila AI tidak bisa menjawab, atau jatah AI habis dan FAQ
+suasana, tips berkunjung, tempat sekitar) dijawab dari pengetahuan AI. Pertanyaan di luar ranah Sumber Sira (misalnya ibu kota negara, tugas sekolah, kode program) **ditolak dengan kalimat tetap dari server** dan tidak diteruskan ke pengelola. Bila AI tidak bisa menjawab, atau jatah AI habis dan FAQ
 tidak cocok, pertanyaan **diteruskan ke pengelola**: pengunjung diberi tahu jawabannya butuh waktu, admin menjawab di Belum Terjawab
 (sekaligus jadi FAQ baru), lalu balasan muncul sendiri di chat aplikasi dengan label Dijawab pengelola. Tanpa kunci
 AI (`AI_API_KEY` di backend, gratis dari aistudio.google.com), chatbot memakai pencocokan kata kunci FAQ lalu meneruskan sisanya ke pengelola. Status AI dan jatah harian tampil di halaman

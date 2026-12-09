@@ -108,7 +108,7 @@ export default function TombolCepat({ tombol, ai, ready }: { tombol: string[]; a
           ) : ai.enabled ? (
             <>
               <span className="block text-sm font-semibold text-ink">Chatbot AI aktif</span>
-              Angka resmi dijawab AI dari data (harga, wahana, keramaian, dan FAQ di atas); pertanyaan lain dijawab dari pengetahuan AI dalam bahasa pengunjung. Yang diteruskan ke pengelola hanya pesan yang tidak dimengerti, butuh tindakan pengelola, atau menanyakan aturan yang tidak ada di FAQ. Bila jatah habis, pertanyaan diteruskan ke pengelola. Jatah hari ini: {ai.usedToday} dari {ai.dailyLimit} jawaban.
+              Angka resmi dijawab AI dari data (harga, wahana, keramaian, dan FAQ di atas); pertanyaan umum seputar kunjungan dijawab dari pengetahuan AI dalam bahasa pengunjung, sedangkan pertanyaan di luar ranah Sumber Sira ditolak sopan. Yang diteruskan ke pengelola hanya pesan yang tidak dimengerti, butuh tindakan pengelola, atau menanyakan aturan yang tidak ada di FAQ. Bila jatah habis, pertanyaan diteruskan ke pengelola. Jatah hari ini: {ai.usedToday} dari {ai.dailyLimit} jawaban.
             </>
           ) : (
             <>

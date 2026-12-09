@@ -9,8 +9,9 @@ export default async function PanelLayout({ children }) {
   return (
     <AdminShell admin={admin}>
       {/* Peramban Chromium menyiapkan halaman tujuan di latar saat kursor menyentuh menu (atau jari menekan), jadi
-          pindah halaman dengan hard refresh tetap terasa cepat. Peramban lain mengabaikannya. */}
-      <script type="speculationrules" dangerouslySetInnerHTML={{ __html: JSON.stringify({ prerender: [{ where: { and: [{ href_matches: "/admin/*" }, { not: { href_matches: "/admin/login" } }] }, eagerness: "moderate" }] }) }} />
+          pindah halaman dengan hard refresh tetap terasa cepat. Peramban lain mengabaikannya.
+          Dimatikan di mode dev karena prerender memicu kompilasi banyak halaman sekaligus. */}
+      {process.env.NODE_ENV === "production" && <script type="speculationrules" dangerouslySetInnerHTML={{ __html: JSON.stringify({ prerender: [{ where: { and: [{ href_matches: "/admin/*" }, { not: { href_matches: "/admin/login" } }] }, eagerness: "moderate" }] }) }} />}
       {children}
     </AdminShell>
   );
